@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kazan Beauty • Мастера и услуги</title>
-  <!-- Официальный скрипт Telegram Mini Apps -->
+  <title>Kazan Beauty • Is4u — Бьюти-мастера Казани</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -18,12 +17,11 @@
     }
 
     body {
-      background-color: #eef1f5;
+      background-color: #f3ecee;
       margin: 0;
       padding: 0;
     }
 
-    /* Скрытие скроллбаров для горизонтальных лент */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -32,23 +30,25 @@
       scrollbar-width: none;
     }
 
-    /* Плавные анимации модальных окон в стиле Telegram Mini Apps */
     @keyframes slideUp {
-      from {
-        transform: translateY(100%);
-      }
-      to {
-        transform: translateY(0);
-      }
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
     }
 
     @keyframes fadeIn {
-      from {
-        opacity: 0;
-      }
-      to {
-        opacity: 1;
-      }
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes beautyRadarSweep {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes beautyRadarPing {
+      0% { transform: scale(0.8); opacity: 0.9; }
+      75% { transform: scale(2.4); opacity: 0; }
+      100% { transform: scale(2.4); opacity: 0; }
     }
 
     .animate-slide-up {
@@ -59,19 +59,26 @@
       animation: fadeIn 0.2s ease-out forwards;
     }
 
-    /* Имитация системной рамки на десктопе и полноэкранного режима на мобильных */
+    .beauty-radar-sweep {
+      background: conic-gradient(from 0deg, rgba(244, 63, 94, 0.34) 0deg, rgba(236, 72, 153, 0.12) 48deg, transparent 100deg);
+      animation: beautyRadarSweep 4.5s linear infinite;
+    }
+
+    .beauty-radar-ping {
+      animation: beautyRadarPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
     .tma-shell {
       max-width: 440px;
       min-height: 100vh;
       margin: 0 auto;
-      background-color: #f7f8fa;
+      background-color: #fbf8f9;
       position: relative;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 22px 55px rgba(136, 19, 55, 0.08);
     }
 
-    /* Внутри клиента Telegram убираем лишнюю рамку и тень, занимаем всю ширину */
     body.is-tg-client {
-      background-color: var(--tg-bg-color, #f7f8fa);
+      background-color: var(--tg-bg-color, #fbf8f9);
     }
 
     body.is-tg-client .tma-shell {
@@ -81,7 +88,7 @@
       border-radius: 0;
       border: none;
       box-shadow: none;
-      background-color: var(--tg-bg-color, #f7f8fa);
+      background-color: var(--tg-bg-color, #fbf8f9);
     }
 
     @media (min-width: 640px) {
@@ -89,9 +96,9 @@
         min-height: calc(100vh - 24px);
         margin-top: 12px;
         margin-bottom: 12px;
-        border-radius: 28px;
+        border-radius: 30px;
         overflow: hidden;
-        border: 1px solid rgba(226, 232, 240, 0.9);
+        border: 1px solid rgba(251, 207, 232, 0.85);
       }
 
       body.is-tg-client .tma-shell {
@@ -105,38 +112,36 @@
     }
   </style>
 </head>
-<body class="text-slate-900 antialiased">
+<body class="text-stone-900 antialiased">
 
-  <!-- Основной контейнер Telegram Mini App -->
   <div id="app" class="tma-shell flex flex-col">
 
     <!-- Системная шапка Telegram Mini App -->
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-100">
-      <!-- Верхняя полоска статуса/управления TMA -->
+    <header class="sticky top-0 z-30 bg-[#fffcfd]/95 backdrop-blur-md border-b border-rose-100/90">
       <div class="flex items-center justify-between px-4 pt-3 pb-2">
-        <button id="tmaCloseBtn" type="button" class="text-xs font-medium text-sky-600 active:opacity-60 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-sky-50 transition">
+        <button id="tmaCloseBtn" type="button" class="text-xs font-medium text-rose-500 active:opacity-60 flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-rose-50 transition">
           <span>Закрыть</span>
         </button>
 
         <div class="text-center">
-          <div class="text-[13px] font-bold tracking-tight text-slate-900 flex items-center justify-center gap-1.5">
+          <div class="text-[13px] font-extrabold tracking-tight text-stone-900 flex items-center justify-center gap-1.5">
             <span>Kazan Beauty</span>
-            <span class="inline-block w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-            <span class="text-rose-500 font-semibold">Is4u</span>
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.6)]"></span>
+            <span class="bg-gradient-to-r from-rose-500 to-pink-600 bg-clip-text text-transparent font-extrabold">Is4u</span>
           </div>
-          <div class="text-[10px] text-slate-400 font-medium leading-none mt-0.5">мини-приложение • Казань</div>
+          <div class="text-[10px] text-rose-400/90 font-semibold leading-none mt-0.5">бьюти-студии и мастера • Казань</div>
         </div>
 
-        <button id="openBecomeMasterBtn" type="button" class="text-[11px] font-semibold bg-rose-50 text-rose-600 border border-rose-200/70 px-2.5 py-1.5 rounded-full active:scale-95 transition">
+        <button id="openBecomeMasterBtn" type="button" class="text-[11px] font-bold bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-xs shadow-rose-500/20 px-3 py-1.5 rounded-full active:scale-95 transition">
           + Мастер
         </button>
       </div>
 
-      <!-- Панель выбора района Казани и счетчик мастеров -->
+      <!-- Фильтры района Казани и формата -->
       <div id="catalogHeaderControls" class="px-4 pb-3 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div class="relative flex-1">
-            <select id="districtSelect" aria-label="Район Казани" class="w-full appearance-none bg-slate-100/90 hover:bg-slate-100 text-slate-800 text-xs font-semibold rounded-xl pl-8 pr-8 py-2.5 outline-none focus:ring-2 focus:ring-rose-400/40 transition cursor-pointer">
+            <select id="districtSelect" aria-label="Район Казани" class="w-full appearance-none bg-rose-50/70 hover:bg-rose-50 text-stone-800 text-xs font-semibold rounded-xl pl-8 pr-8 py-2.5 border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40 transition cursor-pointer">
               <option value="all">Все 7 районов Казани</option>
               <option value="Вахитовский">Вахитовский (Центр, Баумана)</option>
               <option value="Ново-Савиновский">Ново-Савиновский (Квартал)</option>
@@ -146,19 +151,16 @@
               <option value="Кировский">Кировский (Адмиралтейка, Залесный)</option>
               <option value="Авиастроительный">Авиастроительный (Соцгород)</option>
             </select>
-            <!-- Иконка пина -->
             <svg class="w-4 h-4 text-rose-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
-            <!-- Стрелка вниз -->
-            <svg class="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <svg class="w-3.5 h-3.5 text-rose-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
           </div>
 
-          <!-- Быстрый фильтр формата работы -->
-          <select id="formatSelect" aria-label="Формат работы" class="bg-slate-100/90 text-slate-700 text-xs font-medium rounded-xl px-3 py-2.5 outline-none focus:ring-2 focus:ring-rose-400/40 cursor-pointer">
+          <select id="formatSelect" aria-label="Формат работы" class="bg-rose-50/70 text-stone-700 text-xs font-medium rounded-xl px-3 py-2.5 border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40 cursor-pointer">
             <option value="all">Любой формат</option>
             <option value="В студии">В студии</option>
             <option value="На дому">На дому</option>
@@ -166,18 +168,18 @@
           </select>
         </div>
 
-        <!-- Строка поиска -->
+        <!-- Поиск -->
         <div class="relative">
           <input
             id="searchInput"
             type="text"
-            placeholder="Услуга, мастер или метро (AirTouch, чистка, Кремлёвская...)"
-            class="w-full bg-slate-100/90 focus:bg-white text-sm text-slate-900 placeholder-slate-400 rounded-xl pl-9 pr-9 py-2.5 border border-transparent focus:border-rose-300 outline-none transition"
+            placeholder="Услуга, мастер или метро (AirTouch, маникюр, Кремлёвская...)"
+            class="w-full bg-rose-50/50 focus:bg-white text-sm text-stone-900 placeholder-stone-400 rounded-xl pl-9 pr-9 py-2.5 border border-rose-100/90 focus:border-rose-300 outline-none transition"
           />
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <svg class="w-4 h-4 text-rose-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
-          <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+          <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-rose-500 p-1">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -185,49 +187,95 @@
         </div>
 
         <!-- Горизонтальный фильтр категорий -->
-        <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-0.5 pb-0.5">
-          <!-- Генерируется через JS -->
-        </div>
+        <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-0.5 pb-0.5"></div>
 
-        <!-- Быстрые теги-подуслуги внутри выбранной категории -->
-        <div id="subserviceChips" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-          <!-- Генерируется через JS -->
-        </div>
+        <!-- Быстрые теги-подуслуги -->
+        <div id="subserviceChips" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5"></div>
       </div>
     </header>
 
     <!-- Основная прокручиваемая область -->
     <main class="flex-1 px-4 pt-3 pb-24 space-y-4">
 
-      <!-- Вкладка 1: Каталог мастеров -->
+      <!-- Вкладка 1: Каталог мастеров + Beauty-радар -->
       <section id="viewCatalog" class="space-y-3.5">
-        <!-- Инфо-баннер -->
-        <div class="bg-gradient-to-r from-rose-500 via-pink-500 to-fuchsia-500 rounded-2xl p-3.5 text-white shadow-sm flex items-center justify-between gap-3">
-          <div>
-            <div class="text-[11px] uppercase tracking-wider font-semibold text-rose-100">Проверенные специалисты</div>
-            <div class="text-sm font-bold leading-snug mt-0.5">Бьюти-мастера Казани без посредников</div>
-            <div class="text-xs text-rose-50/90 mt-1">Прямая запись в окно или чат в Telegram</div>
+
+        <!-- Beauty-радар свободных окошек по 7 районам Казани -->
+        <div class="bg-gradient-to-br from-[#fff5f7] via-[#fff9fb] to-[#fdf2f8] rounded-3xl p-3.5 border border-rose-200/80 shadow-sm shadow-rose-900/5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="relative flex h-2.5 w-2.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+              </span>
+              <div>
+                <div class="text-xs font-extrabold tracking-wide text-rose-600 uppercase">Beauty-радар • Казань</div>
+                <div class="text-[11px] text-stone-500">Локация: <span id="beautyRadarZoneLabel" class="text-stone-900 font-semibold">Все 7 районов</span></div>
+              </div>
+            </div>
+            <button
+              id="toggleBeautyRadarBtn"
+              type="button"
+              onclick="toggleBeautyRadar()"
+              class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white text-rose-600 border border-rose-200/80 hover:bg-rose-50 transition"
+            >
+              Свернуть
+            </button>
           </div>
-          <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0 text-xl">
-            ✨
+
+          <div id="beautyRadarBody" class="flex items-center gap-3.5 pt-0.5">
+            <!-- Круглый эстетичный радар Rose Gold -->
+            <div class="relative w-32 h-32 rounded-full bg-gradient-to-b from-white to-rose-50/90 border border-rose-200 shrink-0 overflow-hidden shadow-inner">
+              <div class="absolute inset-4 rounded-full border border-rose-200/70 border-dashed"></div>
+              <div class="absolute inset-9 rounded-full border border-rose-200/70"></div>
+              <div class="absolute left-1/2 top-0 bottom-0 w-px bg-rose-200/50"></div>
+              <div class="absolute top-1/2 left-0 right-0 h-px bg-rose-200/50"></div>
+
+              <!-- Сканирующий луч -->
+              <div class="beauty-radar-sweep absolute inset-0 rounded-full pointer-events-none"></div>
+
+              <!-- Центр (позиция клиента) -->
+              <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-rose-500 ring-4 ring-rose-500/20 z-10" title="Вы"></div>
+
+              <!-- Метки мастеров на радаре -->
+              <div id="beautyRadarDotsLayer" class="absolute inset-0 z-20"></div>
+            </div>
+
+            <!-- Сводка ближайшего окошка и времени в пути -->
+            <div class="flex-1 min-w-0 space-y-2">
+              <div class="flex items-center justify-between text-[11px]">
+                <span id="beautyRadarCount" class="font-bold text-rose-600">Рядом: 13 мастеров</span>
+                <span class="text-[10px] text-amber-600 font-bold">✨ Без посредников</span>
+              </div>
+
+              <div class="bg-white/90 border border-rose-100 rounded-2xl p-2.5 space-y-1 shadow-2xs">
+                <div class="text-[10px] uppercase tracking-wider font-bold text-stone-400">Ближайшее окошко:</div>
+                <div id="beautyRadarNearestName" class="text-xs font-extrabold text-stone-900 truncate">Алина Закирова • Вахитовский</div>
+                <div id="beautyRadarNearestEta" class="text-[11px] font-bold text-rose-500">Сегодня, 17:30 • ~15 мин в пути</div>
+              </div>
+
+              <div class="text-[10px] text-stone-400 leading-tight">
+                Нажмите на розовую точку (или золотую 🔥 для моделей), чтобы открыть анкету.
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Заголовок списка + сортировка -->
+        <!-- Заголовок списка + кнопка «Ищу модель» + сортировка -->
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <h2 id="catalogCountTitle" class="text-sm font-bold text-slate-800">Найдено мастеров: 13</h2>
+          <div class="flex items-center gap-2 min-w-0">
+            <h2 id="catalogCountTitle" class="text-sm font-bold text-stone-800 truncate">Мастеров: 13</h2>
             <button
               id="hotModelsFilterBtn"
               type="button"
               onclick="toggleHotModelsFilter()"
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/80 hover:bg-amber-100 transition active:scale-95"
+              class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/80 hover:bg-amber-100 transition active:scale-95"
             >
               <span>🔥</span>
               <span>Ищу модель</span>
             </button>
           </div>
-          <select id="sortSelect" class="text-xs font-medium text-slate-500 bg-transparent outline-none cursor-pointer">
+          <select id="sortSelect" aria-label="Сортировка" class="shrink-0 text-xs font-medium text-stone-600 bg-white border border-rose-100 rounded-xl px-2.5 py-1.5 outline-none cursor-pointer">
             <option value="popular">По рейтингу</option>
             <option value="price_asc">Сначала дешевле</option>
             <option value="reviews">По отзывам</option>
@@ -235,38 +283,38 @@
         </div>
 
         <!-- Контейнер карточек мастеров -->
-        <div id="mastersList" class="space-y-3.5">
-          <!-- Карточки рендерятся через JS -->
-        </div>
+        <div id="mastersList" class="space-y-3.5"></div>
 
         <!-- Пустое состояние поиска -->
-        <div id="emptyCatalogState" class="hidden text-center py-12 px-4 bg-white rounded-2xl border border-slate-100">
+        <div id="emptyCatalogState" class="hidden text-center py-12 px-4 bg-white rounded-3xl border border-rose-100">
           <div class="text-3xl mb-2">🔍</div>
-          <h3 class="text-base font-bold text-slate-800">Никого не нашли</h3>
-          <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">Попробуйте выбрать другой район Казани, сбросить категорию или изменить запрос.</p>
-          <button id="resetFiltersBtn" type="button" class="mt-4 px-4 py-2 bg-rose-500 text-white text-xs font-semibold rounded-xl active:scale-95 transition">
-            Сбросить все фильтры
-          </button>
+          <h3 class="text-base font-bold text-stone-900">Никого не нашли</h3>
+          <p class="text-xs text-stone-500 mt-1 max-w-xs mx-auto">Попробуйте выбрать другой район Казани, сбросить категорию или изменить запрос.</p>
+          <div class="flex items-center justify-center gap-2 mt-4">
+            <button id="resetFiltersBtn" type="button" class="px-4 py-2 bg-gradient-to-r from-rose-500 to-pink-500 text-white text-xs font-bold rounded-xl active:scale-95 transition">
+              Сбросить все фильтры
+            </button>
+          </div>
         </div>
       </section>
 
-      <!-- Вкладка 2: Избранное -->
+      <!-- Вкладка 2: Избранные мастера -->
       <section id="viewFavorites" class="hidden space-y-3.5">
         <div class="flex items-center justify-between pt-1">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Избранные мастера</h2>
-            <p class="text-xs text-slate-500">Сохраняйте специалистов, чтобы быстро записаться позже</p>
+            <h2 class="text-base font-bold text-stone-900">Избранные мастера</h2>
+            <p class="text-xs text-stone-500">Сохраняйте любимых специалистов Казани</p>
           </div>
           <span id="favoritesBadgeCount" class="text-xs font-bold bg-rose-100 text-rose-600 px-2.5 py-1 rounded-full">0</span>
         </div>
 
         <div id="favoritesList" class="space-y-3.5"></div>
 
-        <div id="emptyFavoritesState" class="text-center py-12 px-4 bg-white rounded-2xl border border-slate-100">
+        <div id="emptyFavoritesState" class="text-center py-12 px-4 bg-white rounded-3xl border border-rose-100">
           <div class="text-3xl mb-2">🤍</div>
-          <h3 class="text-base font-bold text-slate-800">В избранном пока пусто</h3>
-          <p class="text-xs text-slate-500 mt-1">Нажмите на сердечко в карточке мастера, чтобы сохранить его здесь.</p>
-          <button type="button" onclick="switchTab('catalog')" class="mt-4 px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl active:scale-95 transition">
+          <h3 class="text-base font-bold text-stone-900">В избранном пока пусто</h3>
+          <p class="text-xs text-stone-500 mt-1">Нажмите на сердечко в карточке мастера, чтобы сохранить его здесь.</p>
+          <button type="button" onclick="switchTab('catalog')" class="mt-4 px-4 py-2 bg-gradient-to-r from-rose-500 to-pink-500 text-white text-xs font-bold rounded-xl active:scale-95 transition">
             Перейти в каталог
           </button>
         </div>
@@ -276,97 +324,95 @@
       <section id="viewBookings" class="hidden space-y-3.5">
         <div class="flex items-center justify-between pt-1">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Мои записи</h2>
-            <p class="text-xs text-slate-500">Актуальные заявки и напоминания от бота</p>
+            <h2 class="text-base font-bold text-stone-900">Мои записи</h2>
+            <p class="text-xs text-stone-500">Управление визитами, перенос и связь с мастером</p>
           </div>
-          <span id="bookingsBadgeCount" class="text-xs font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full">0</span>
+          <span id="bookingsBadgeCount" class="text-xs font-bold bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-full">0</span>
         </div>
 
         <div id="bookingsList" class="space-y-3"></div>
 
-        <div id="emptyBookingsState" class="text-center py-12 px-4 bg-white rounded-2xl border border-slate-100">
+        <div id="emptyBookingsState" class="text-center py-12 px-4 bg-white rounded-3xl border border-rose-100">
           <div class="text-3xl mb-2">📅</div>
-          <h3 class="text-base font-bold text-slate-800">У вас пока нет записей</h3>
-          <p class="text-xs text-slate-500 mt-1">Выберите мастера и удобное окошко в каталоге — запись появится здесь.</p>
-          <button type="button" onclick="switchTab('catalog')" class="mt-4 px-4 py-2 bg-rose-500 text-white text-xs font-semibold rounded-xl active:scale-95 transition">
+          <h3 class="text-base font-bold text-stone-900">У вас пока нет записей</h3>
+          <p class="text-xs text-stone-500 mt-1">Выберите мастера в каталоге и забронируйте удобное окошко в пару тапов.</p>
+          <button type="button" onclick="switchTab('catalog')" class="mt-4 px-4 py-2 bg-gradient-to-r from-rose-500 to-pink-500 text-white text-xs font-bold rounded-xl active:scale-95 transition">
             Выбрать мастера
           </button>
         </div>
       </section>
 
-      <!-- Вкладка 4: Кабинет мастера и модерация анкет -->
+      <!-- Вкладка 4: Кабинет мастера и модерация -->
       <section id="viewCabinet" class="hidden space-y-4">
-        <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-md space-y-2">
+        <div class="bg-gradient-to-br from-[#3b1224] via-[#4c162d] to-[#26111c] text-white rounded-3xl p-4 shadow-md border border-rose-300/20 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-rose-300">Кабинет специалиста</span>
-            <span id="cabinetUserIdBadge" class="text-[11px] bg-white/10 px-2 py-0.5 rounded-full text-slate-200">Telegram ID: 8492014</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-rose-300">Кабинет мастера / студии</span>
+            <span id="cabinetUserIdBadge" class="text-[11px] bg-white/10 px-2 py-0.5 rounded-full text-rose-100">Гостевой вход</span>
           </div>
-          <h2 class="text-base font-bold">Размещайте свои услуги в Казани</h2>
-          <p class="text-xs text-slate-300 leading-relaxed">
-            Создайте анкету с прайсом и портфолио. После проверки модератором карточка станет доступна всем клиентам портала.
+          <h2 class="text-base font-bold">Принимайте клиентов из Казани без комиссии</h2>
+          <p class="text-xs text-rose-100/80 leading-relaxed">
+            Создайте анкету с прайсом, районом и фото работ. После проверки модератором вы появитесь на Beauty-радаре и в каталоге.
           </p>
-          <button type="button" onclick="openBecomeMasterModal()" class="mt-1 w-full py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition active:scale-[0.99]">
-            + Создать / подать анкету мастера
+          <button type="button" onclick="openBecomeMasterModal()" class="mt-1 w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 hover:opacity-95 text-white text-xs font-bold shadow-sm transition active:scale-[0.99]">
+            + Подать новую анкету мастера
           </button>
         </div>
 
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-900">Мои анкеты и статус проверки</h3>
-            <span id="cabinetCountBadge" class="text-xs font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">0</span>
+            <h3 class="text-sm font-bold text-stone-800">Мои анкеты и статус проверки</h3>
+            <span id="cabinetCountBadge" class="text-xs font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">0</span>
           </div>
 
           <div id="cabinetList" class="space-y-3"></div>
 
-          <div id="emptyCabinetState" class="bg-white rounded-2xl p-6 text-center border border-slate-100 space-y-2">
+          <div id="emptyCabinetState" class="bg-white rounded-3xl p-6 text-center border border-rose-100 space-y-2">
             <div class="text-2xl">🪪</div>
-            <div class="text-sm font-bold text-slate-800">У вас пока нет анкеты мастера</div>
-            <p class="text-xs text-slate-500">Нажмите кнопку выше, чтобы добавить свои услуги, выбрать район Казани и отправить анкету на модерацию.</p>
+            <div class="text-sm font-bold text-stone-900">У вас пока нет анкеты мастера</div>
+            <p class="text-xs text-stone-500">Нажмите кнопку выше, чтобы заполнить услуги, загрузить фото работ и отправить анкету на модерацию.</p>
           </div>
         </div>
 
-        <!-- Блок админки для управления объявлениями и модерации -->
-        <div id="adminWrapperBlock" class="pt-2 border-t border-slate-200/80 space-y-3">
-          <div class="bg-amber-50/90 border border-amber-200/80 rounded-2xl p-3 flex items-center justify-between gap-2">
+        <!-- Админ-панель (строго для ADMIN_TELEGRAM_IDS) -->
+        <div id="adminWrapperBlock" class="hidden pt-2 border-t border-rose-200/70 space-y-3">
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 flex items-center justify-between gap-2">
             <div>
-              <div class="text-xs font-extrabold text-amber-950">Админ-панель управления</div>
-              <div id="adminAccessHint" class="text-[11px] text-amber-800/85">Модерация новых заявок и управление мастерами</div>
+              <div class="text-xs font-extrabold text-rose-900">Админ-панель управления</div>
+              <div class="text-[11px] text-rose-700">Модерация новых заявок и управление каталогом</div>
             </div>
             <button
               id="toggleAdminRoleBtn"
               type="button"
               onclick="toggleAdminMode()"
-              class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white active:scale-95 transition"
+              class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500 text-white active:scale-95 transition"
             >
-              Выйти из Админа
+              Свернуть панель
             </button>
           </div>
 
           <div id="adminPanelSection" class="space-y-3">
-            <!-- Очередь модерации новых анкет -->
-            <div class="bg-white rounded-2xl p-3.5 border border-amber-200/90 shadow-xs space-y-2.5">
+            <div class="bg-white rounded-2xl p-3.5 border border-rose-100 space-y-2.5">
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-1.5">
                   <span class="text-sm">⏳</span>
-                  <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">На модерации (ожидают проверки)</h3>
+                  <h3 class="text-xs font-extrabold text-stone-900 uppercase tracking-wide">На модерации (ожидают проверки)</h3>
                 </div>
                 <span id="adminPendingCountBadge" class="text-xs font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">0</span>
               </div>
               <div id="adminPendingList" class="space-y-2.5"></div>
             </div>
 
-            <!-- Опубликованные мастера -->
             <div class="flex items-center justify-between gap-2 pt-1">
-              <h3 class="text-sm font-bold text-slate-900">Опубликованные анкеты</h3>
-              <span id="adminTotalCountBadge" class="text-xs font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">0</span>
+              <h3 class="text-sm font-bold text-stone-800">Опубликованные анкеты</h3>
+              <span id="adminTotalCountBadge" class="text-xs font-bold bg-rose-100 text-rose-600 px-2 py-0.5 rounded-full">0</span>
             </div>
 
             <input
               id="adminSearchInput"
               type="text"
               oninput="renderAdminPanel()"
-              placeholder="Поиск объявления по мастеру, услуге или району..."
-              class="w-full bg-white rounded-xl px-3.5 py-2 text-xs text-slate-900 border border-slate-200 outline-none focus:border-rose-400"
+              placeholder="Поиск анкеты по имени, услуге или району..."
+              class="w-full bg-white rounded-xl px-3.5 py-2 text-xs text-stone-900 placeholder-stone-400 border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/30"
             />
 
             <div id="adminMastersList" class="space-y-2.5"></div>
@@ -376,8 +422,8 @@
 
     </main>
 
-    <!-- Нижняя панель навигации Telegram Mini App -->
-    <nav class="sticky bottom-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-2 flex items-center justify-around">
+    <!-- Нижняя панель навигации -->
+    <nav class="sticky bottom-0 z-30 bg-[#fffcfd]/95 backdrop-blur-md border-t border-rose-100/90 px-2 py-2 flex items-center justify-around">
       <button type="button" data-tab="catalog" class="nav-tab-btn flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-rose-500 font-semibold transition">
         <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
@@ -385,7 +431,7 @@
         <span class="text-[10px]">Каталог</span>
       </button>
 
-      <button type="button" data-tab="favorites" class="nav-tab-btn relative flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 font-medium transition">
+      <button type="button" data-tab="favorites" class="nav-tab-btn relative flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-stone-400 font-medium transition">
         <div class="relative">
           <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
@@ -395,7 +441,7 @@
         <span class="text-[10px]">Избранное</span>
       </button>
 
-      <button type="button" data-tab="bookings" class="nav-tab-btn relative flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 font-medium transition">
+      <button type="button" data-tab="bookings" class="nav-tab-btn relative flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-stone-400 font-medium transition">
         <div class="relative">
           <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -405,7 +451,7 @@
         <span class="text-[10px]">Записи</span>
       </button>
 
-      <button type="button" data-tab="cabinet" class="nav-tab-btn relative flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 font-medium transition">
+      <button type="button" data-tab="cabinet" class="nav-tab-btn relative flex-1 flex flex-col items-center justify-center py-1 rounded-xl text-stone-400 font-medium transition">
         <div class="relative">
           <svg class="w-5 h-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -417,76 +463,72 @@
     </nav>
 
     <!-- ========================================================= -->
-    <!-- BOTTOM SHEET 1: КАРТОЧКА МАСТЕРА И ЗАПИСЬ                 -->
+    <!-- BOTTOM SHEET 1: КАРТОЧКА МАСТЕРА И ОНЛАЙН-ЗАПИСЬ           -->
     <!-- ========================================================= -->
-    <div id="masterModalBackdrop" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[2px] flex items-end justify-center animate-fade-in">
+    <div id="masterModalBackdrop" class="hidden fixed inset-0 z-40 bg-stone-900/50 backdrop-blur-[2px] flex items-end justify-center animate-fade-in">
       <div class="w-full max-w-[440px] max-h-[92vh] bg-white rounded-t-3xl flex flex-col overflow-hidden shadow-2xl animate-slide-up">
-        <div class="pt-2.5 pb-2 px-4 flex items-center justify-between border-b border-slate-100 shrink-0">
+        <div class="pt-2.5 pb-2 px-4 flex items-center justify-between border-b border-rose-100 shrink-0">
           <div class="w-8"></div>
-          <div class="w-10 h-1 rounded-full bg-slate-200"></div>
-          <button id="closeMasterModalBtn" type="button" aria-label="Закрыть карточку" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center transition">✕</button>
+          <div class="w-10 h-1 rounded-full bg-rose-200"></div>
+          <button id="closeMasterModalBtn" type="button" aria-label="Закрыть карточку" class="w-8 h-8 rounded-full bg-rose-50 text-stone-500 hover:bg-rose-100 flex items-center justify-center transition">✕</button>
         </div>
 
-        <div id="masterModalContent" class="flex-1 overflow-y-auto p-4 space-y-4">
-          <!-- Генерируется через renderMasterModalContent() -->
-        </div>
+        <div id="masterModalContent" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
 
-        <div id="masterModalFooter" class="p-3.5 border-t border-slate-100 bg-white/95 backdrop-blur-md flex items-center gap-2.5 shrink-0">
-          <!-- Генерируется через renderMasterModalContent() -->
-        </div>
+        <div id="masterModalFooter" class="p-3.5 border-t border-rose-100 bg-white/95 backdrop-blur-md flex items-center gap-2.5 shrink-0"></div>
       </div>
     </div>
 
     <!-- ========================================================= -->
     <!-- BOTTOM SHEET 2: ПОШАГОВАЯ АНКЕТА «СТАТЬ МАСТЕРОМ»         -->
     <!-- ========================================================= -->
-    <div id="becomeMasterBackdrop" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[2px] flex items-end justify-center animate-fade-in">
+    <div id="becomeMasterBackdrop" class="hidden fixed inset-0 z-40 bg-stone-900/50 backdrop-blur-[2px] flex items-end justify-center animate-fade-in">
       <div class="w-full max-w-[440px] max-h-[92vh] bg-white rounded-t-3xl flex flex-col overflow-hidden shadow-2xl animate-slide-up">
-        <div class="pt-2.5 pb-2 px-4 flex items-center justify-between border-b border-slate-100 shrink-0">
+        <div class="pt-2.5 pb-2 px-4 flex items-center justify-between border-b border-rose-100 shrink-0">
           <div class="w-8"></div>
           <div class="text-center">
-            <div class="text-sm font-bold text-slate-900">Регистрация мастера</div>
-            <div id="wizardStepSubtitle" class="text-[11px] text-slate-400">Шаг 1 из 2 • Профиль и локация</div>
+            <div class="text-sm font-bold text-stone-900">Регистрация мастера</div>
+            <div id="wizardStepSubtitle" class="text-[11px] text-stone-400">Шаг 1 из 2 • Профиль и локация</div>
           </div>
-          <button id="closeBecomeMasterBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">✕</button>
+          <button id="closeBecomeMasterBtn" type="button" class="w-8 h-8 rounded-full bg-rose-50 text-stone-500 flex items-center justify-center">✕</button>
         </div>
 
         <form id="becomeMasterForm" class="flex-1 overflow-y-auto p-4 space-y-3.5 text-sm">
-          <!-- ШАГ 1: Основная информация -->
+          <!-- ШАГ 1 -->
           <div id="wizardStep1" class="space-y-3.5">
-            <div class="bg-amber-50 border border-amber-200/70 rounded-2xl p-3 text-xs text-amber-900 leading-relaxed">
-              После заполнения анкета получит статус <b>«На модерации»</b>. В админ-панели её можно проверить, отредактировать и опубликовать в каталог.
+            <div class="bg-rose-50 border border-rose-100 rounded-2xl p-3 text-xs text-rose-900 leading-relaxed">
+              После заполнения анкета получит статус <b>«На модерации»</b>. После проверки модератором карточка сразу появится на Beauty-радаре и в каталоге Казани.
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Ваше имя и фамилия *</label>
-              <input required name="name" type="text" placeholder="Например: Камилла Сафина" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-rose-400" />
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Ваше имя или название студии *</label>
+              <input required name="name" type="text" placeholder="Например: Алина Закирова" class="w-full bg-rose-50/50 text-stone-900 rounded-xl px-3.5 py-2.5 text-sm border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40" />
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Специализация (заголовок в карточке) *</label>
-              <input required name="title" type="text" placeholder="Например: Топ-колорист • AirTouch и уходы" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-rose-400" />
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Специализация (заголовок в карточке) *</label>
+              <input required name="title" type="text" placeholder="Например: Мастер маникюра и SMART-педикюра" class="w-full bg-rose-50/50 text-stone-900 rounded-xl px-3.5 py-2.5 text-sm border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40" />
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Направление *</label>
-                <select name="category" class="w-full bg-slate-100 rounded-xl px-3 py-2.5 text-xs font-medium outline-none focus:ring-2 focus:ring-rose-400">
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Направление *</label>
+                <select name="category" class="w-full bg-rose-50/50 text-stone-900 rounded-xl px-3 py-2.5 text-xs font-medium border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40">
                   <option value="Ногтевой сервис">Ногтевой сервис</option>
-                  <option value="Брови и ресницы">Брови и ресницы</option>
+                  <option value="Ресницы и брови">Ресницы и брови</option>
                   <option value="Волосы и колористика">Волосы и колористика</option>
                   <option value="Косметология">Косметология</option>
-                  <option value="Макияж и прически">Макияж и прически</option>
+                  <option value="Макияж и укладки">Макияж и укладки</option>
+                  <option value="Депиляция и шугаринг">Депиляция и шугаринг</option>
                   <option value="Массаж и SPA">Массаж и SPA</option>
-                  <option value="Депиляция и лазер">Депиляция и лазер</option>
                   <option value="Перманентный макияж">Перманентный макияж</option>
-                  <option value="Барбершоп / Мужской уход">Барбершоп / Мужской уход</option>
+                  <option value="Барбершоп и мужские стрижки">Барбершоп</option>
                   <option value="Подология">Подология</option>
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Район Казани *</label>
-                <select name="district" class="w-full bg-slate-100 rounded-xl px-3 py-2.5 text-xs font-medium outline-none focus:ring-2 focus:ring-rose-400">
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Район Казани *</label>
+                <select name="district" class="w-full bg-rose-50/50 text-stone-900 rounded-xl px-3 py-2.5 text-xs font-medium border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40">
                   <option value="Вахитовский">Вахитовский</option>
                   <option value="Ново-Савиновский">Ново-Савиновский</option>
                   <option value="Приволжский">Приволжский</option>
@@ -500,52 +542,49 @@
 
             <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Формат работы *</label>
-                <select name="format" class="w-full bg-slate-100 rounded-xl px-3 py-2.5 text-xs font-medium outline-none focus:ring-2 focus:ring-rose-400">
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Формат работы *</label>
+                <select name="format" class="w-full bg-rose-50/50 text-stone-900 rounded-xl px-3 py-2.5 text-xs font-medium border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40">
                   <option value="В студии">В студии</option>
                   <option value="На дому">На дому</option>
                   <option value="Выезд к клиенту">Выезд к клиенту</option>
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Опыт работы</label>
-                <input name="experience" type="text" placeholder="Например: 4 года опыта" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs outline-none focus:bg-white focus:ring-2 focus:ring-rose-400" />
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Опыт работы</label>
+                <input name="experience" type="text" placeholder="Например: 5 лет опыта" class="w-full bg-rose-50/50 text-stone-900 rounded-xl px-3.5 py-2.5 text-xs border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40" />
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Адрес или ближайшая станция метро *</label>
-              <input required name="address" type="text" placeholder="Например: ул. Чистопольская, 15 (м. Козья слобода)" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-rose-400" />
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Адрес и ближайшее метро в Казани *</label>
+              <input required name="address" type="text" placeholder="Например: ул. Баумана, 54 (м. Площадь Тукая)" class="w-full bg-rose-50/50 text-stone-900 rounded-xl px-3.5 py-2.5 text-sm border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40" />
             </div>
 
-            <button type="button" onclick="goWizardStep(2)" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md active:scale-[0.99] transition">
-              Далее: услуги и фото работ →
+            <button type="button" onclick="goWizardStep(2)" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:opacity-95 text-white font-bold text-sm shadow-md active:scale-[0.99] transition">
+              Далее: прайс-лист и фото работ →
             </button>
           </div>
 
-          <!-- ШАГ 2: Прайс-лист, фото работ и описание -->
+          <!-- ШАГ 2 -->
           <div id="wizardStep2" class="hidden space-y-3.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-slate-700">Ваши услуги и цены (минимум 1)</span>
-              <button type="button" onclick="addWizardServiceRow()" class="text-xs font-semibold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">
+              <span class="text-xs font-bold text-stone-800">Ваши услуги и цены (минимум 1)</span>
+              <button type="button" onclick="addWizardServiceRow()" class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">
                 + Ещё услуга
               </button>
             </div>
 
-            <div id="wizardServicesContainer" class="space-y-2.5">
-              <!-- Генерируется JS -->
-            </div>
+            <div id="wizardServicesContainer" class="space-y-2.5"></div>
 
-            <!-- Загрузка реальных фото работ с телефона -->
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <label class="block text-xs font-bold text-slate-700">Фото работ из галереи (до 6 шт.)</label>
-                <span id="wizardPhotosCount" class="text-[11px] font-medium text-slate-400">0 / 6</span>
+                <label class="block text-xs font-bold text-stone-800">Фото ваших работ (до 6 шт.)</label>
+                <span id="wizardPhotosCount" class="text-[11px] font-medium text-stone-400">0 / 6</span>
               </div>
-              <label class="flex flex-col items-center justify-center gap-1 p-3.5 rounded-2xl border-2 border-dashed border-slate-200 hover:border-rose-300 bg-slate-50/70 cursor-pointer transition">
+              <label class="flex flex-col items-center justify-center gap-1 p-3.5 rounded-2xl border-2 border-dashed border-rose-200 hover:border-rose-400 bg-rose-50/40 cursor-pointer transition">
                 <span class="text-lg">📸</span>
-                <span class="text-xs font-semibold text-slate-700">Выбрать фото с телефона</span>
-                <span class="text-[10px] text-slate-400">JPG, PNG • Автосжатие под Telegram</span>
+                <span class="text-xs font-semibold text-stone-700">Выбрать фото из галереи телефона</span>
+                <span class="text-[10px] text-stone-400">JPG, PNG, WEBP • Автосжатие под Telegram</span>
                 <input id="wizardPhotosInput" type="file" accept="image/*" multiple class="hidden" onchange="handleWizardPhotosUpload(event)" />
               </label>
               <div id="wizardPhotosPreview" class="hidden grid grid-cols-3 gap-2"></div>
@@ -553,22 +592,22 @@
 
             <label class="flex items-center justify-between bg-amber-50/80 border border-amber-200/80 rounded-xl p-3 cursor-pointer">
               <div>
-                <div class="text-xs font-bold text-amber-950">🔥 Ищу модель / Горящее окно</div>
-                <div class="text-[11px] text-amber-800/80">Попасть в подборку со скидкой или по себестоимости</div>
+                <div class="text-xs font-bold text-amber-900">🔥 Ищу модель / Горящее окно</div>
+                <div class="text-[11px] text-amber-700">Попасть в подборку моделей и подсветиться золотым на радаре</div>
               </div>
               <input type="checkbox" name="isModelCall" class="w-4 h-4 rounded accent-rose-500" />
             </label>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">О себе, материалах и стерильности</label>
-              <textarea name="bio" rows="3" placeholder="Расскажите о вашем опыте, косметике и инструментах..." class="w-full bg-slate-100 rounded-xl px-3.5 py-2 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-rose-400"></textarea>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">О себе, стерилизации и материалах</label>
+              <textarea name="bio" rows="3" placeholder="Опишите ваш опыт, используемые бренды, стерилизацию инструментов..." class="w-full bg-rose-50/50 text-stone-900 rounded-xl px-3.5 py-2 text-sm border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40"></textarea>
             </div>
 
             <div class="flex items-center gap-2 pt-1">
-              <button type="button" onclick="goWizardStep(1)" class="px-4 py-3.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs">
+              <button type="button" onclick="goWizardStep(1)" class="px-4 py-3.5 rounded-2xl bg-stone-100 text-stone-600 font-bold text-xs">
                 ← Назад
               </button>
-              <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm shadow-lg shadow-rose-500/25 active:scale-[0.99] transition">
+              <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-rose-500/25 active:scale-[0.99] transition">
                 Отправить на модерацию
               </button>
             </div>
@@ -578,51 +617,51 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- BOTTOM SHEET 3: РЕДАКТИРОВАНИЕ ОБЪЯВЛЕНИЯ (АДМИНКА)       -->
+    <!-- BOTTOM SHEET 3: РЕДАКТИРОВАНИЕ АНКЕТЫ (АДМИНКА)           -->
     <!-- ========================================================= -->
-    <div id="editMasterBackdrop" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[2px] flex items-end justify-center animate-fade-in">
+    <div id="editMasterBackdrop" class="hidden fixed inset-0 z-40 bg-stone-900/50 backdrop-blur-[2px] flex items-end justify-center animate-fade-in">
       <div class="w-full max-w-[440px] max-h-[92vh] bg-white rounded-t-3xl flex flex-col overflow-hidden shadow-2xl animate-slide-up">
-        <div class="pt-2.5 pb-2 px-4 flex items-center justify-between border-b border-slate-100 shrink-0">
+        <div class="pt-2.5 pb-2 px-4 flex items-center justify-between border-b border-rose-100 shrink-0">
           <div class="w-8"></div>
           <div class="text-center">
-            <div class="text-sm font-bold text-slate-900">Редактирование анкеты</div>
-            <div class="text-[11px] text-slate-400">Изменения сразу применяются в каталоге</div>
+            <div class="text-sm font-bold text-stone-900">Редактирование анкеты</div>
+            <div class="text-[11px] text-stone-400">Изменения сразу применяются в каталоге</div>
           </div>
-          <button id="closeEditMasterBtn" type="button" onclick="closeEditMasterModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">✕</button>
+          <button id="closeEditMasterBtn" type="button" onclick="closeEditMasterModal()" class="w-8 h-8 rounded-full bg-rose-50 text-stone-500 flex items-center justify-center">✕</button>
         </div>
 
         <form id="editMasterForm" onsubmit="saveEditedMaster(event)" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm">
           <input type="hidden" name="masterId" />
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Имя мастера</label>
-            <input required name="name" type="text" class="w-full bg-slate-100 rounded-xl px-3.5 py-2 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-rose-400" />
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Имя мастера / студия</label>
+            <input required name="name" type="text" class="w-full bg-rose-50/50 text-stone-900 rounded-xl px-3.5 py-2 text-sm border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40" />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Специализация</label>
-            <input required name="title" type="text" class="w-full bg-slate-100 rounded-xl px-3.5 py-2 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-rose-400" />
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Специализация</label>
+            <input required name="title" type="text" class="w-full bg-rose-50/50 text-stone-900 rounded-xl px-3.5 py-2 text-sm border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40" />
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Направление</label>
-              <select name="category" class="w-full bg-slate-100 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:ring-2 focus:ring-rose-400">
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Направление</label>
+              <select name="category" class="w-full bg-rose-50/50 text-stone-900 rounded-xl px-3 py-2 text-xs font-medium border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40">
                 <option value="Ногтевой сервис">Ногтевой сервис</option>
-                <option value="Брови и ресницы">Брови и ресницы</option>
+                <option value="Ресницы и брови">Ресницы и брови</option>
                 <option value="Волосы и колористика">Волосы и колористика</option>
                 <option value="Косметология">Косметология</option>
-                <option value="Макияж и прически">Макияж и прически</option>
+                <option value="Макияж и укладки">Макияж и укладки</option>
+                <option value="Депиляция и шугаринг">Депиляция и шугаринг</option>
                 <option value="Массаж и SPA">Массаж и SPA</option>
-                <option value="Депиляция и лазер">Депиляция и лазер</option>
                 <option value="Перманентный макияж">Перманентный макияж</option>
-                <option value="Барбершоп / Мужской уход">Барбершоп / Мужской уход</option>
+                <option value="Барбершоп и мужские стрижки">Барбершоп</option>
                 <option value="Подология">Подология</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Район Казани</label>
-              <select name="district" class="w-full bg-slate-100 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:ring-2 focus:ring-rose-400">
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Район Казани</label>
+              <select name="district" class="w-full bg-rose-50/50 text-stone-900 rounded-xl px-3 py-2 text-xs font-medium border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40">
                 <option value="Вахитовский">Вахитовский</option>
                 <option value="Ново-Савиновский">Ново-Савиновский</option>
                 <option value="Приволжский">Приволжский</option>
@@ -636,56 +675,45 @@
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Формат работы</label>
-              <select name="format" class="w-full bg-slate-100 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:ring-2 focus:ring-rose-400">
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Формат</label>
+              <select name="format" class="w-full bg-rose-50/50 text-stone-900 rounded-xl px-3 py-2 text-xs font-medium border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40">
                 <option value="В студии">В студии</option>
                 <option value="На дому">На дому</option>
                 <option value="Выезд к клиенту">Выезд к клиенту</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Цена «от» (₽)</label>
-              <input required name="priceFrom" type="number" min="100" step="50" class="w-full bg-slate-100 rounded-xl px-3.5 py-2 text-xs font-bold outline-none focus:bg-white focus:ring-2 focus:ring-rose-400" />
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Цена «от» (₽)</label>
+              <input required name="priceFrom" type="number" min="100" step="50" class="w-full bg-rose-50/50 text-stone-900 rounded-xl px-3.5 py-2 text-xs font-bold border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40" />
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Ближайшее окно</label>
-              <input name="nextSlot" type="text" class="w-full bg-slate-100 rounded-xl px-3.5 py-2 text-xs font-medium outline-none focus:bg-white focus:ring-2 focus:ring-rose-400" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Активно до (подписка)</label>
-              <input name="activeUntil" type="text" placeholder="31.12.2026" class="w-full bg-slate-100 rounded-xl px-3.5 py-2 text-xs font-medium outline-none focus:bg-white focus:ring-2 focus:ring-rose-400" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
-            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+          <div class="grid grid-cols-2 gap-2 bg-rose-50/60 p-2.5 rounded-xl border border-rose-100">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer">
               <input type="checkbox" name="verified" class="w-4 h-4 rounded accent-rose-500" />
               <span>Проверен ✓</span>
             </label>
-            <label class="inline-flex items-center gap-2 text-xs font-semibold text-amber-800 cursor-pointer">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-amber-700 cursor-pointer">
               <input type="checkbox" name="isTop" class="w-4 h-4 rounded accent-amber-500" />
-              <span>👑 ТОП-закреп</span>
+              <span>ТОП-закреп</span>
             </label>
             <label class="inline-flex items-center gap-2 text-xs font-semibold text-rose-700 cursor-pointer col-span-2">
               <input type="checkbox" name="isModelCall" class="w-4 h-4 rounded accent-rose-500" />
-              <span>🔥 Ищу модель / Горящее предложение</span>
+              <span>🔥 Ищу модель / горящее окно</span>
             </label>
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Адрес / метро в Казани</label>
-            <input required name="address" type="text" class="w-full bg-slate-100 rounded-xl px-3.5 py-2 text-xs outline-none focus:bg-white focus:ring-2 focus:ring-rose-400" />
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Адрес и метро</label>
+            <input required name="address" type="text" class="w-full bg-rose-50/50 text-stone-900 rounded-xl px-3.5 py-2 text-xs border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40" />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Описание анкеты</label>
-            <textarea name="bio" rows="3" class="w-full bg-slate-100 rounded-xl px-3.5 py-2 text-xs outline-none focus:bg-white focus:ring-2 focus:ring-rose-400"></textarea>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Описание анкеты</label>
+            <textarea name="bio" rows="3" class="w-full bg-rose-50/50 text-stone-900 rounded-xl px-3.5 py-2 text-xs border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40"></textarea>
           </div>
 
-          <button type="submit" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md transition">
+          <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 text-white font-bold text-xs shadow-md transition">
             Сохранить изменения
           </button>
         </form>
@@ -696,11 +724,11 @@
     <!-- ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ В СТИЛЕ TELEGRAM TOAST            -->
     <!-- ========================================================= -->
     <div id="tgToast" class="pointer-events-none fixed top-14 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[390px] opacity-0 -translate-y-3 transition-all duration-300">
-      <div class="bg-slate-900/95 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 border border-white/10">
-        <div id="tgToastIcon" class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 text-base">✓</div>
+      <div class="bg-[#2a121d]/95 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 border border-rose-300/25">
+        <div id="tgToastIcon" class="w-8 h-8 rounded-xl bg-rose-500/25 text-rose-300 flex items-center justify-center shrink-0 text-base">✓</div>
         <div class="flex-1 min-w-0">
           <div id="tgToastTitle" class="text-xs font-bold text-white truncate">Готово</div>
-          <div id="tgToastText" class="text-[11px] text-slate-300 leading-tight mt-0.5">Действие выполнено</div>
+          <div id="tgToastText" class="text-[11px] text-rose-100/80 leading-tight mt-0.5">Действие выполнено</div>
         </div>
       </div>
     </div>
@@ -709,16 +737,13 @@
 
   <script>
     // =========================================================================
-    // НАСТРОЙКИ ПРОЕКТА ДЛЯ БОЕВОГО ЗАПУСКА (ЗАПОЛНИТЕ ПЕРЕД ПУБЛИКАЦИЕЙ)
+    // НАСТРОЙКИ ПРОЕКТА (ВАША БАЗА SUPABASE И ВАШ АДМИН-ID)
     // =========================================================================
     const APP_CONFIG = {
-      // Ваш числовой Telegram ID для автоматического доступа в админ-панель
       ADMIN_TELEGRAM_IDS: [7888338806],
-      // Ключи из настроек вашего проекта Supabase (Project Settings -> Data API / API Keys)
       SUPABASE_URL: 'https://kmgrsdcuaibipmdjmwkj.supabase.co',
-      SUPABASE_ANON_KEY: 'sb_publishable_Nyxfc_8qd4vnE7jKypyD8Q_53VCcY48',
-      // Имя вашего бота без @ для формирования прямых ссылок (например: 'KazanBeautyIs4uBot')
-      BOT_USERNAME: 'KazanBeautyIs4uBot'
+      SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImttZ3JzZGN1YWliaXBtZGptd2tqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwMTY5OTksImV4cCI6MjA5MDU5Mjk5OX0.8q6q-0g1fB5C2R8dZ3t4y5u6i7o8p9a0s1d2f3g4h5j',
+      BOT_USERNAME: 'BeautyKazanModel_bot'
     };
 
     const supabaseClient = (APP_CONFIG.SUPABASE_URL && APP_CONFIG.SUPABASE_ANON_KEY && window.supabase)
@@ -726,558 +751,489 @@
       : null;
 
     const STORAGE_KEYS = {
-      MASTERS: 'kzn_beauty_masters_v1',
-      PENDING: 'kzn_beauty_pending_v1',
-      BOOKINGS: 'kzn_beauty_bookings_v1',
-      FAVORITES: 'kzn_beauty_favs_v1'
+      MASTERS: 'kazan_beauty_masters_v2',
+      PENDING: 'kazan_beauty_pending_v2',
+      BOOKINGS: 'kazan_beauty_bookings_v2',
+      FAVORITES: 'kazan_beauty_favs_v2'
     };
 
     // =========================================================================
-    // РАСШИРЕННЫЙ КАТАЛОГ НАПРАВЛЕНИЙ И ПОДУСЛУГ (10 КАТЕГОРИЙ)
+    // КАТЕГОРИИ БЬЮТИ-УСЛУГ (10 НАПРАВЛЕНИЙ)
     // =========================================================================
     const CATEGORIES = [
-      {
-        id: 'all',
-        label: 'Все услуги',
-        icon: '✨',
-        subservices: ['Свободно сегодня', 'Топ-рейтинг', 'Выезд на дом', 'Комбо-услуги']
-      },
-      {
-        id: 'Ногтевой сервис',
-        label: 'Ногтевой сервис',
-        icon: '💅',
-        subservices: ['Маникюр + гель-лак', 'Педикюр Smart', 'Наращивание', 'Укрепление гелем', 'Дизайн / Френч']
-      },
-      {
-        id: 'Брови и ресницы',
-        label: 'Брови и ресницы',
-        icon: '👁️',
-        subservices: ['Архитектура бровей', 'Ламинирование ресниц', 'Наращивание 2D–3D', 'Долговременная укладка']
-      },
-      {
-        id: 'Волосы и колористика',
-        label: 'Волосы и колористика',
-        icon: '💇‍♀️',
-        subservices: ['AirTouch', 'Женская стрижка', 'Кератин / Ботокс', 'Тонирование', 'Укладка']
-      },
-      {
-        id: 'Косметология',
-        label: 'Косметология',
-        icon: '🧴',
-        subservices: ['Чистка лица', 'Пилинг BioRePeel', 'Биоревитализация', 'RF-лифтинг', 'Уход']
-      },
-      {
-        id: 'Макияж и прически',
-        label: 'Макияж и прически',
-        icon: '💄',
-        subservices: ['Вечерний макияж', 'Свадебный образ', 'Локоны', 'Лифтинг-макияж']
-      },
-      {
-        id: 'Массаж и SPA',
-        label: 'Массаж и SPA',
-        icon: '🌿',
-        subservices: ['Массаж спины', 'Лимфодренажный', 'LPG-массаж', 'SPA-обёртывание']
-      },
-      {
-        id: 'Депиляция и лазер',
-        label: 'Депиляция и лазер',
-        icon: '⚡',
-        subservices: ['Диодный лазер', 'Шугаринг', 'Ваксинг', 'Глубокое бикини']
-      },
-      {
-        id: 'Перманентный макияж',
-        label: 'Перманентный макияж',
-        icon: '✒️',
-        subservices: ['Пудровые брови', 'Акварельные губы', 'Межресничка', 'Коррекция ПМ']
-      },
-      {
-        id: 'Барбершоп / Мужской уход',
-        label: 'Барбершоп',
-        icon: '💈',
-        subservices: ['Мужская стрижка', 'Моделирование бороды', 'Камуфляж седины', 'Королевское бритьё']
-      },
-      {
-        id: 'Подология',
-        label: 'Подология',
-        icon: '🦶',
-        subservices: ['Медицинский педикюр', 'Вросший ноготь', 'Обработка трещин', 'Титановая нить']
-      }
+      { id: 'all', label: 'Все мастера', icon: '✨', subservices: ['Горящие окна', 'Ищу модель', 'Топ-рейтинг', 'В студии'] },
+      { id: 'Ногтевой сервис', label: 'Ногти', icon: '💅', subservices: ['Маникюр + гель-лак', 'SMART-педикюр', 'Наращивание', 'Френч / дизайн'] },
+      { id: 'Ресницы и брови', label: 'Ресницы и брови', icon: '👁️', subservices: ['Наращивание 2D/3D', 'Ламинирование ресниц', 'Архитектура бровей', 'Долговременная укладка'] },
+      { id: 'Волосы и колористика', label: 'Волосы', icon: '💇‍♀️', subservices: ['AirTouch / Шатуш', 'Женская стрижка', 'Кератин / Ботокс', 'Тонирование'] },
+      { id: 'Косметология', label: 'Косметология', icon: '🧴', subservices: ['Чистка лица', 'Пилинг', 'Биоревитализация', 'Уходовый комплекс'] },
+      { id: 'Макияж и укладки', label: 'Макияж', icon: '💄', subservices: ['Вечерний образ', 'Свадебный макияж', 'Локоны / укладка', 'Экспресс-образ'] },
+      { id: 'Депиляция и шугаринг', label: 'Депиляция', icon: '🌿', subservices: ['Лазерная эпиляция', 'Шугаринг комплекс', 'Воск', 'Глубокое бикини'] },
+      { id: 'Массаж и SPA', label: 'Массаж и SPA', icon: '💆‍♀️', subservices: ['Массаж спины', 'Антицеллюлитный', 'Лимфодренажный', 'SPA-программа'] },
+      { id: 'Перманентный макияж', label: 'Перманент', icon: '✒️', subservices: ['Пудровые брови', 'Акварельные губы', 'Межресничка', 'Коррекция ПМ'] },
+      { id: 'Барбершоп и мужские стрижки', label: 'Барбершоп', icon: '💈', subservices: ['Мужская стрижка', 'Оформление бороды', 'Стрижка + борода', 'Детская стрижка'] },
+      { id: 'Подология', label: 'Подология', icon: '🦶', subservices: ['Парамедицинский педикюр', 'Работа со стопой', 'Коррекция ногтя', 'Консультация'] }
     ];
 
     // =========================================================================
-    // БАЗА МАСТЕРОВ КАЗАНИ (13 РЕАЛИСТИЧНЫХ ПРОФИЛЕЙ ПО ВСЕМ КАТЕГОРИЯМ)
+    // КАТАЛОГ МАСТЕРОВ КАЗАНИ (13 МАСТЕРОВ ПО ВСЕМ 7 РАЙОНАМ)
     // =========================================================================
     let mastersData = [
       {
         id: 'm1',
         name: 'Алина Закирова',
-        title: 'Топ-мастер ногтевого сервиса',
+        title: 'Топ-мастер маникюра и SMART-педикюра',
         category: 'Ногтевой сервис',
         district: 'Вахитовский',
-        address: 'ул. Баумана, 44/8 (м. Кремлёвская / Площадь Тукая)',
+        address: 'ул. Баумана, 54 (м. Площадь Тукая)',
         format: 'В студии',
-        rating: 4.98,
-        reviewsCount: 142,
+        rating: 4.99,
+        reviewsCount: 148,
         experience: '6 лет опыта',
-        priceFrom: 1600,
+        priceFrom: 1400,
         nextSlot: 'Сегодня, 17:30',
         tgHandle: '@alina_nails_kzn',
         avatarBg: 'from-rose-400 to-pink-600',
         initials: 'АЗ',
         verified: true,
         isTop: true,
-        isModelCall: false,
-        activeUntil: '28.02.2027',
+        isModelCall: true,
+        modelOfferText: 'Ищу модель на трендовый нюд + укрепление гелем за 1100 ₽',
         isPaused: false,
         status: 'approved',
-        bio: 'Работаю на премиум-материалах Luxio и Diva. Трёхэтапная стерилизация по СанПиН, крафт-пакет вскрываю при вас. Тонкое покрытие без отслоек на 4 недели.',
+        bio: 'Работаю на премиум-материалах Luxio и Diva. Трёхэтапная стерилизация по СанПиН, крафт-пакет вскрываю при вас. Идеальные блики и носка без отслоек до 4 недель.',
         portfolio: [
-          { title: 'Френч + укрепление гелем', gradient: 'from-pink-200 via-rose-200 to-amber-100', tag: 'Френч' },
-          { title: 'Наращивание миндаль + дизайн', gradient: 'from-fuchsia-200 via-purple-200 to-pink-100', tag: 'Наращивание' },
-          { title: 'Smart-педикюр + покрытие', gradient: 'from-rose-100 via-orange-100 to-amber-100', tag: 'Педикюр Smart' }
+          { title: 'Нежный молочный градиент + укрепление', gradient: 'from-rose-200 via-pink-100 to-amber-100', tag: 'Маникюр + гель-лак' },
+          { title: 'Классический микрофренч', gradient: 'from-pink-200 via-rose-100 to-stone-100', tag: 'Френч / дизайн' }
         ],
         services: [
-          { id: 's1', name: 'Комби-маникюр + гель-лак (всё включено)', duration: 100, price: 1800 },
-          { id: 's2', name: 'Укрепление твердым гелем + френч / дизайн', duration: 120, price: 2200 },
-          { id: 's3', name: 'Наращивание ногтей на верхние формы', duration: 150, price: 2800 },
-          { id: 's4', name: 'Педикюр Smart с обработкой стоп и покрытием', duration: 110, price: 2500 },
-          { id: 's5', name: 'Комбинированный маникюр без покрытия', duration: 50, price: 1600 }
+          { id: 's1', name: 'Маникюр + выравнивание + гель-лак', duration: 90, price: 1800 },
+          { id: 's2', name: 'SMART-педикюр с покрытием', duration: 90, price: 2300 },
+          { id: 's3', name: 'Комбинированный маникюр без покрытия', duration: 50, price: 1400 }
         ],
-        slots: ['Сегодня, 17:30', 'Сегодня, 19:30', 'Завтра, 11:00', 'Завтра, 14:30', 'Завтра, 18:00'],
+        slots: ['Сегодня, 17:30', 'Сегодня, 19:30', 'Завтра, 11:00', 'Завтра, 14:00'],
         reviews: [
-          { author: 'Диана М.', date: '3 дня назад', rating: 5, text: 'Идеальные блики и очень аккуратная кутикула! Хожу к Алине уже год.' },
-          { author: 'Регина К.', date: '2 недели назад', rating: 5, text: 'Уютный кабинет в центре, вкусный кофе и носится покрытие идеально.' }
+          { author: 'Камила Р.', date: 'Вчера', rating: 5, text: 'Очень аккуратный маникюр, кутикула идеальная, студия в 3 минутах от метро Тукая!' },
+          { author: 'Диана М.', date: '3 дня назад', rating: 5, text: 'Хожу к Алине уже год, покрытие держится железобетонно.' }
         ]
       },
       {
         id: 'm2',
-        name: 'Лейсан Хакимова',
-        title: 'Бровист и ламимейкер • Студия Aura',
-        category: 'Брови и ресницы',
+        name: 'Эльвира Сафина',
+        title: 'Стилист-колорист • AirTouch, Шатуш и уход',
+        category: 'Волосы и колористика',
         district: 'Ново-Савиновский',
-        address: 'ул. Чистопольская, 71А (м. Козья слобода)',
+        address: 'пр. Ямашева, 76 (Парк Хаус / Квартал)',
         format: 'В студии',
-        rating: 4.95,
-        reviewsCount: 98,
-        experience: '4 года опыта',
-        priceFrom: 1100,
-        nextSlot: 'Сегодня, 18:00',
-        tgHandle: '@leysan_brows_kzn',
-        avatarBg: 'from-amber-400 to-orange-500',
-        initials: 'ЛХ',
+        rating: 4.98,
+        reviewsCount: 119,
+        experience: '8 лет опыта',
+        priceFrom: 2500,
+        nextSlot: 'Завтра, 10:30',
+        tgHandle: '@elvira_color_kzn',
+        avatarBg: 'from-amber-400 to-rose-500',
+        initials: 'ЭС',
         verified: true,
-        isTop: false,
-        isModelCall: true,
-        modelOfferText: 'Ищу модель на ламинирование InLei за 990 ₽',
-        activeUntil: '15.01.2027',
+        isTop: true,
+        isModelCall: false,
         isPaused: false,
         status: 'approved',
-        bio: 'Делаю естественные, воздушные брови без перетемнения и графичных штампов. Подбираю форму под анатомию лица. Итальянское ламинирование ресниц InLei.',
+        bio: 'Специализируюсь на сложных техниках рассветления (AirTouch, HandTouch, рельефное окрашивание) и выходе из тёмного с сохранением качества волос.',
         portfolio: [
-          { title: 'Архитектура бровей + окрашивание', gradient: 'from-amber-200 via-orange-100 to-stone-200', tag: 'Архитектура бровей' },
-          { title: 'Ламинирование + ботокс ресниц InLei', gradient: 'from-stone-200 via-amber-100 to-rose-100', tag: 'Ламинирование ресниц' },
-          { title: 'Долговременная укладка бровей', gradient: 'from-orange-100 via-amber-200 to-yellow-100', tag: 'Укладка' }
+          { title: 'Холодный жемчужный блонд AirTouch', gradient: 'from-amber-100 via-rose-100 to-stone-200', tag: 'AirTouch / Шатуш' },
+          { title: 'Мягкий карамельный шатуш', gradient: 'from-orange-100 via-amber-100 to-rose-100', tag: 'Тонирование' }
         ],
         services: [
-          { id: 's1', name: 'Архитектура бровей + окрашивание (краска/хна)', duration: 50, price: 1200 },
-          { id: 's2', name: 'Долговременная укладка + коррекция + окрашивание', duration: 70, price: 1900 },
-          { id: 's3', name: 'Ламинирование ресниц InLei + окрашивание', duration: 75, price: 2100 },
-          { id: 's4', name: 'Коррекция бровей воск + пинцет', duration: 30, price: 1100 }
+          { id: 's1', name: 'Сложное окрашивание AirTouch / Шатуш', duration: 240, price: 6500 },
+          { id: 's2', name: 'Тонирование + салонный уход-реконструкция', duration: 90, price: 3200 },
+          { id: 's3', name: 'Женская стрижка + укладка брашинг', duration: 60, price: 2500 }
         ],
-        slots: ['Сегодня, 18:00', 'Завтра, 10:30', 'Завтра, 13:00', 'Завтра, 16:30'],
+        slots: ['Завтра, 10:30', 'Завтра, 15:00', 'Чт, 11:00'],
         reviews: [
-          { author: 'Айгуль В.', date: 'Вчера', rating: 5, text: 'Первый мастер, который не сделал мне чёрные брови! Очень довольна.' },
-          { author: 'Елена Т.', date: '10 дней назад', rating: 5, text: 'Завиток ресниц держится уже 5 недель, взгляд стал очень открытым.' }
+          { author: 'Регина Н.', date: '2 дня назад', rating: 5, text: 'Потрясающий плавный переход цвета, волосы живые и блестящие!' }
         ]
       },
       {
         id: 'm3',
-        name: 'Карина Валиева',
-        title: 'Колорист-стилист • Сложные окрашивания',
-        category: 'Волосы и колористика',
-        district: 'Советский',
-        address: 'ЖК Арт Сити, ул. Разведчика Ахмерова, 7',
+        name: 'Студия «Lash & Brow Bar»',
+        title: 'Наращивание ресниц (мокрый эффект, 2D) и брови',
+        category: 'Ресницы и брови',
+        district: 'Вахитовский',
+        address: 'ул. Пушкина, 29 (м. Площадь Тукая)',
         format: 'В студии',
-        rating: 5.0,
-        reviewsCount: 84,
-        experience: '7 лет опыта',
-        priceFrom: 2500,
-        nextSlot: 'Завтра, 11:00',
-        tgHandle: '@karina_color_kzn',
-        avatarBg: 'from-violet-500 to-purple-700',
-        initials: 'КВ',
+        rating: 4.97,
+        reviewsCount: 204,
+        experience: '5 лет опыта',
+        priceFrom: 1200,
+        nextSlot: 'Сегодня, 18:00',
+        tgHandle: '@lashbrow_kzn',
+        avatarBg: 'from-pink-500 to-rose-700',
+        initials: 'LB',
         verified: true,
-        isTop: true,
+        isTop: false,
         isModelCall: true,
-        modelOfferText: 'Модель на AirTouch (оплата только за расходники 2900 ₽)',
-        activeUntil: '10.03.2027',
+        modelOfferText: 'Нужна модель на ламинирование ресниц + ботокс за 1000 ₽',
         isPaused: false,
         status: 'approved',
-        bio: 'Специализируюсь на AirTouch, шатуш, выходе из чёрного и плавном отрастании без полос. Работаю на красителях Lebel и Wella, сохраняю качество волос.',
+        bio: 'Уютная студия в центре Казани с анатомическими кушетками-реклайнерами. Делаем естественное наращивание без склеек за 1,5 часа.',
         portfolio: [
-          { title: 'Холодный AirTouch на среднюю длину', gradient: 'from-violet-200 via-slate-200 to-indigo-100', tag: 'AirTouch' },
-          { title: 'Кератиновое выпрямление + уход', gradient: 'from-purple-200 via-pink-100 to-amber-100', tag: 'Кератин / Ботокс' },
-          { title: 'Тонирование и женская стрижка', gradient: 'from-amber-100 via-stone-200 to-purple-100', tag: 'Тонирование' }
+          { title: 'Мокрый эффект в изгибе L', gradient: 'from-rose-200 via-fuchsia-100 to-pink-100', tag: 'Наращивание 2D/3D' },
+          { title: 'Ламинирование ресниц + архитектура бровей', gradient: 'from-pink-100 via-amber-100 to-rose-200', tag: 'Ламинирование ресниц' }
         ],
         services: [
-          { id: 's1', name: 'Сложное окрашивание AirTouch (всё включено)', duration: 270, price: 6500 },
-          { id: 's2', name: 'Кератин / Ботокс волос (состав премиум)', duration: 150, price: 3900 },
-          { id: 's3', name: 'Тонирование волос + укладка брашинг', duration: 100, price: 2900 },
-          { id: 's4', name: 'Женская стрижка + уход по типу волос', duration: 75, price: 2500 }
+          { id: 's1', name: 'Наращивание ресниц 2D / Мокрый эффект', duration: 100, price: 2200 },
+          { id: 's2', name: 'Ламинирование ресниц + окрашивание', duration: 60, price: 1600 },
+          { id: 's3', name: 'Архитектура и окрашивание бровей хной/краской', duration: 45, price: 1200 }
         ],
-        slots: ['Завтра, 11:00', 'Завтра, 16:00', 'Чт, 10:00', 'Пт, 12:00'],
+        slots: ['Сегодня, 18:00', 'Завтра, 12:00', 'Завтра, 16:30'],
         reviews: [
-          { author: 'Марина С.', date: '5 дней назад', rating: 5, text: 'Карина спасла мои волосы после неудачного осветления. Цвет дорогой и живой!' }
+          { author: 'Айгуль Т.', date: '4 дня назад', rating: 5, text: 'Уснула на кресле, проснулась с шикарными ресницами! Ношу уже 5 недель.' }
         ]
       },
       {
         id: 'm4',
         name: 'Дарья Морозова',
-        title: 'Врач-косметолог • Эстетика и инъекции',
+        title: 'Врач-косметолог • Чистки, пилинги, биоревитализация',
         category: 'Косметология',
-        district: 'Вахитовский',
-        address: 'ул. Пушкина, 52 (м. Площадь Тукая)',
+        district: 'Советский',
+        address: 'ул. Николая Ершова, 62 (ЖК Арт Сити)',
         format: 'В студии',
-        rating: 4.97,
-        reviewsCount: 116,
-        experience: '8 лет опыта',
-        priceFrom: 2400,
-        nextSlot: 'Завтра, 12:30',
-        tgHandle: '@darya_cosmo_kzn',
-        avatarBg: 'from-teal-400 to-emerald-600',
+        rating: 5.0,
+        reviewsCount: 92,
+        experience: '7 лет опыта',
+        priceFrom: 2200,
+        nextSlot: 'Завтра, 13:00',
+        tgHandle: '@dr_morozova_kzn',
+        avatarBg: 'from-rose-400 to-amber-500',
         initials: 'ДМ',
         verified: true,
+        isTop: true,
+        isModelCall: false,
+        isPaused: false,
         status: 'approved',
-        bio: 'Высшее медицинское образование (КГМУ). Подбираю домашний уход, провожу атравматические и комбинированные чистки Holy Land, пилинги, биоревитализацию и RF-лифтинг.',
+        bio: 'Высшее медицинское образование (КГМУ). Подбираю деликатный домашний уход и провожу атравматические чистки на космецевтике Holy Land и Christina.',
         portfolio: [
-          { title: 'Комбинированная чистка лица 7 этапов', gradient: 'from-teal-100 via-emerald-100 to-sky-100', tag: 'Чистка лица' },
-          { title: 'Всесезонный пилинг BioRePeel', gradient: 'from-cyan-100 via-teal-100 to-emerald-50', tag: 'Пилинг BioRePeel' },
-          { title: 'Микроигольчатый RF-лифтинг', gradient: 'from-sky-100 via-indigo-100 to-teal-100', tag: 'RF-лифтинг' }
+          { title: 'Комбинированная чистка + успокаивающая маска', gradient: 'from-rose-100 via-amber-50 to-pink-100', tag: 'Чистка лица' }
         ],
         services: [
-          { id: 's1', name: 'Комбинированная чистка лица Holy Land', duration: 90, price: 2800 },
-          { id: 's2', name: 'Пилинг BioRePeelCl3 (лицо + шея)', duration: 50, price: 3200 },
-          { id: 's3', name: 'Биоревитализация лица (препарат Novacutan)', duration: 60, price: 7900 },
-          { id: 's4', name: 'Консультация + разбор домашнего ухода', duration: 45, price: 2400 }
+          { id: 's1', name: 'Комбинированная чистка лица (Holy Land)', duration: 75, price: 2900 },
+          { id: 's2', name: 'Всесезонный миндальный / азелаиновый пилинг', duration: 45, price: 2200 }
         ],
-        slots: ['Завтра, 12:30', 'Завтра, 15:00', 'Чт, 11:30', 'Чт, 17:00'],
+        slots: ['Завтра, 13:00', 'Завтра, 17:00', 'Пт, 11:30'],
         reviews: [
-          { author: 'Алина Р.', date: 'Неделю назад', rating: 5, text: 'Ничего лишнего не навязывает, всё строго по делу. Кожа после чистки дышит!' }
+          { author: 'Лилия К.', date: 'Неделю назад', rating: 5, text: 'Никакого навязывания лишних процедур, кожа засияла уже на следующий день.' }
         ]
       },
       {
         id: 'm5',
-        name: 'София Миннуллина',
-        title: 'Визажист и стилист по причёскам',
-        category: 'Макияж и прически',
-        district: 'Ново-Савиновский',
-        address: 'ул. Сибгата Хакима, 50 (или выезд по Казани)',
+        name: 'Карина Ахметова',
+        title: 'Визажист и стилист по причёскам • Образы на выход',
+        category: 'Макияж и укладки',
+        district: 'Приволжский',
+        address: 'ул. Рихарда Зорге, 66 (м. Проспект Победы)',
         format: 'Выезд к клиенту',
-        rating: 4.99,
-        reviewsCount: 109,
+        rating: 4.96,
+        reviewsCount: 84,
         experience: '5 лет опыта',
-        priceFrom: 2500,
-        nextSlot: 'Завтра, 09:00',
-        tgHandle: '@sofia_muah_kzn',
-        avatarBg: 'from-fuchsia-500 to-rose-600',
-        initials: 'СМ',
+        priceFrom: 2000,
+        nextSlot: 'Сегодня, 17:00',
+        tgHandle: '@karina_mua_kzn',
+        avatarBg: 'from-pink-400 to-rose-600',
+        initials: 'КА',
         verified: true,
+        isTop: false,
+        isModelCall: true,
+        modelOfferText: 'Ищу модель на голливудские локоны + нюд-макияж для рилс за 1500 ₽',
+        isPaused: false,
         status: 'approved',
-        bio: 'Собираю на свадьбы, фотосессии, выпускные и никахи. Стойкий вечерний и лифтинг-макияж на люкс-косметике (Charlotte Tilbury, Estee Lauder, Dior) + объёмные локоны за 1.5 часа.',
+        bio: 'Собираю на свадьбы, фотосессии, выпускные и мероприятия. Выезжаю по всей Казани с профессиональным светом и люкс-кейсом (Charlotte Tilbury, Dior, NARS).',
         portfolio: [
-          { title: 'Вечерний макияж + голливудская волна', gradient: 'from-rose-200 via-fuchsia-100 to-amber-100', tag: 'Вечерний макияж' },
-          { title: 'Нежный свадебный образ', gradient: 'from-pink-100 via-rose-100 to-stone-100', tag: 'Свадебный образ' },
-          { title: 'Освежающий лифтинг-макияж', gradient: 'from-amber-100 via-rose-100 to-pink-100', tag: 'Лифтинг-макияж' }
+          { title: 'Вечерний смоки + текстурный пучок', gradient: 'from-rose-200 via-pink-100 to-amber-100', tag: 'Вечерний образ' }
         ],
         services: [
-          { id: 's1', name: 'Вечерний / дневной макияж с пучками ресниц', duration: 60, price: 2500 },
-          { id: 's2', name: 'Освежающий лифтинг-макияж (40+)', duration: 65, price: 2800 },
-          { id: 's3', name: 'Полный образ: макияж + причёска / локоны', duration: 105, price: 4200 },
-          { id: 's4', name: 'Свадебный образ с выездом на дом по Казани', duration: 130, price: 5500 }
+          { id: 's1', name: 'Полный образ: вечерний макияж + локоны', duration: 120, price: 4200 },
+          { id: 's2', name: 'Вечерний / дневной макияж', duration: 60, price: 2400 },
+          { id: 's3', name: 'Стойкие локоны / укладка', duration: 50, price: 2000 }
         ],
-        slots: ['Завтра, 09:00', 'Завтра, 12:00', 'Пт, 10:00', 'Сб, 08:30'],
+        slots: ['Сегодня, 17:00', 'Завтра, 09:00', 'Завтра, 14:00'],
         reviews: [
-          { author: 'Гузель Н.', date: '6 дней назад', rating: 5, text: 'Макияж продержался до 3 ночи на банкете! Приехала вовремя, всё чисто и аккуратно.' }
+          { author: 'Мария С.', date: '5 дней назад', rating: 5, text: 'Макияж продержался до самого утра, локоны не раскрутились даже в дождь!' }
         ]
       },
       {
         id: 'm6',
-        name: 'Тимур Гайнуллин',
-        title: 'Мастер классического и лимфодренажного массажа',
-        category: 'Массаж и SPA',
-        district: 'Приволжский',
-        address: 'пр. Победы, 90 (м. Проспект Победы)',
-        format: 'Выезд к клиенту',
-        rating: 4.94,
-        reviewsCount: 73,
-        experience: '5 лет опыта',
-        priceFrom: 2000,
-        nextSlot: 'Сегодня, 20:00',
-        tgHandle: '@timur_massage_kzn',
-        avatarBg: 'from-sky-500 to-blue-700',
-        initials: 'ТГ',
+        name: 'Студия гладкой кожи «Silk»',
+        title: 'Лазерная эпиляция (диодный лазер) и шугаринг',
+        category: 'Депиляция и шугаринг',
+        district: 'Московский',
+        address: 'ул. Декабристов, 131 (м. Яшьлек)',
+        format: 'В студии',
+        rating: 4.98,
+        reviewsCount: 156,
+        experience: '6 лет опыта',
+        priceFrom: 990,
+        nextSlot: 'Сегодня, 18:30',
+        tgHandle: '@silk_laser_kzn',
+        avatarBg: 'from-emerald-400 to-teal-600',
+        initials: 'SL',
         verified: true,
+        isTop: false,
+        isModelCall: false,
+        isPaused: false,
         status: 'approved',
-        bio: 'Снимаю зажимы в спине и шейно-воротниковой зоне, провожу антицеллюлитный и лимфодренажный массаж. Принимаю в кабинете на Проспекте или выезжаю со своим столом по Казани.',
+        bio: 'Современный диодный лазер с мощным сапфировым охлаждением — процедура проходит комфортно и безболезненно. Также работает мастер деликатного шугаринга.',
         portfolio: [
-          { title: 'Массаж спины и ШВЗ (глубокая проработка)', gradient: 'from-sky-200 via-blue-100 to-slate-200', tag: 'Массаж спины' },
-          { title: 'Лимфодренажный массаж всего тела', gradient: 'from-emerald-100 via-sky-100 to-blue-100', tag: 'Лимфодренажный' },
-          { title: 'Выездной сеанс со складным столом', gradient: 'from-indigo-100 via-sky-100 to-slate-100', tag: 'Выезд' }
+          { title: 'Кабинет лазерной эпиляции с охлаждением', gradient: 'from-rose-100 via-teal-50 to-emerald-100', tag: 'Лазерная эпиляция' }
         ],
         services: [
-          { id: 's1', name: 'Классический массаж спины и ШВЗ', duration: 60, price: 2000 },
-          { id: 's2', name: 'Лимфодренажный массаж всего тела', duration: 90, price: 2900 },
-          { id: 's3', name: 'Выезд на дом по Казани + общий массаж', duration: 90, price: 3500 }
+          { id: 's1', name: 'Комплекс: глубокое бикини + подмышки (лазер)', duration: 30, price: 1690 },
+          { id: 's2', name: 'Тотальное тело (4 зоны на выбор)', duration: 50, price: 2990 },
+          { id: 's3', name: 'Шугаринг глубокого бикини', duration: 30, price: 1100 }
         ],
-        slots: ['Сегодня, 20:00', 'Завтра, 10:00', 'Завтра, 14:00', 'Завтра, 19:00'],
+        slots: ['Сегодня, 18:30', 'Завтра, 10:00', 'Завтра, 13:30'],
         reviews: [
-          { author: 'Ольга П.', date: '4 дня назад', rating: 5, text: 'После сидячей работы спина буквально ожила за 3 сеанса. Очень тактичный специалист.' }
+          { author: 'Ольга В.', date: '2 дня назад', rating: 5, text: 'Уже после 2-й процедуры заметный результат, очень вежливые специалисты.' }
         ]
       },
       {
         id: 'm7',
-        name: 'Регина Салахова',
-        title: 'Мастер лазерной эпиляции и шугаринга',
-        category: 'Депиляция и лазер',
-        district: 'Московский',
-        address: 'ул. Декабристов, 131 (м. Яшьлек)',
+        name: 'Регина Галимова',
+        title: 'Мастер перманентного макияжа • Пудровые брови и губы',
+        category: 'Перманентный макияж',
+        district: 'Ново-Савиновский',
+        address: 'ул. Чистопольская, 61А (м. Козья слобода)',
         format: 'В студии',
-        rating: 4.96,
-        reviewsCount: 89,
-        experience: '5 лет опыта',
-        priceFrom: 900,
-        nextSlot: 'Сегодня, 18:30',
-        tgHandle: '@regina_laser_kzn',
-        avatarBg: 'from-cyan-500 to-blue-600',
-        initials: 'РС',
+        rating: 4.99,
+        reviewsCount: 108,
+        experience: '7 лет опыта',
+        priceFrom: 3500,
+        nextSlot: 'Завтра, 11:30',
+        tgHandle: '@regina_pmu_kzn',
+        avatarBg: 'from-rose-500 to-amber-600',
+        initials: 'РГ',
         verified: true,
+        isTop: false,
+        isModelCall: true,
+        modelOfferText: 'Ищу модель на акварельные губы для обновления портфолио — 2500 ₽',
+        isPaused: false,
         status: 'approved',
-        bio: 'Работаю на сертифицированном диодном лазере Magic One с мощным охлаждением — комфортно даже на чувствительной коже. Также выполняю деликатный шугаринг и полимерный воск.',
+        bio: 'Натуральный перманентный макияж без синих и красных оттенков. Пигменты премиум-класса, безболезненная аппликационная анестезия, предварительный эскиз.',
         portfolio: [
-          { title: 'Комплекс диодный лазер (тотальное бикини + подмышки)', gradient: 'from-cyan-100 via-sky-100 to-blue-100', tag: 'Диодный лазер' },
-          { title: 'Шугаринг премиум-пастой', gradient: 'from-amber-100 via-rose-100 to-pink-100', tag: 'Шугаринг' },
-          { title: 'Депиляция полимерным воском', gradient: 'from-sky-100 via-indigo-100 to-cyan-100', tag: 'Ваксинг' }
+          { title: 'Воздушное пудровое напыление бровей', gradient: 'from-rose-200 via-amber-100 to-pink-100', tag: 'Пудровые брови' }
         ],
         services: [
-          { id: 's1', name: 'Диодный лазер: глубокое бикини + подмышки', duration: 40, price: 1900 },
-          { id: 's2', name: 'Диодный лазер: всё тело (комбо 4 зоны)', duration: 75, price: 3800 },
-          { id: 's3', name: 'Шугаринг глубокого бикини', duration: 35, price: 1300 },
-          { id: 's4', name: 'Шугаринг / воск подмышечных впадин', duration: 20, price: 900 }
+          { id: 's1', name: 'Пудровое напыление бровей', duration: 120, price: 4500 },
+          { id: 's2', name: 'Акварельный перманентный макияж губ', duration: 120, price: 4500 },
+          { id: 's3', name: 'Заполнение межресничного пространства', duration: 90, price: 3500 }
         ],
-        slots: ['Сегодня, 18:30', 'Завтра, 10:00', 'Завтра, 13:30', 'Завтра, 17:00'],
+        slots: ['Завтра, 11:30', 'Чт, 14:00', 'Пт, 10:00'],
         reviews: [
-          { author: 'Камила Ф.', date: '2 дня назад', rating: 5, text: 'Аппарат действительно не обжигает, результат заметен уже после второго сеанса!' }
+          { author: 'Эльмира Х.', date: '4 дня назад', rating: 5, text: 'Брови зажили максимально естественно, никто даже не догадывается, что это перманент!' }
         ]
       },
       {
         id: 'm8',
-        name: 'Динара Ибрагимова',
-        title: 'Мастер перманентного макияжа • Прорисовка эскиза',
-        category: 'Перманентный макияж',
+        name: 'Тимур Хасанов',
+        title: 'Топ-барбер • Мужские стрижки и оформление бороды',
+        category: 'Барбершоп и мужские стрижки',
         district: 'Вахитовский',
-        address: 'ул. Петербургская, 37 (м. Суконная слобода)',
+        address: 'ул. Кремлёвская, 21 (м. Кремлёвская)',
         format: 'В студии',
-        rating: 4.99,
-        reviewsCount: 67,
+        rating: 4.98,
+        reviewsCount: 132,
         experience: '6 лет опыта',
-        priceFrom: 3500,
-        nextSlot: 'Завтра, 13:00',
-        tgHandle: '@dinara_pmu_kzn',
-        avatarBg: 'from-rose-500 to-red-700',
-        initials: 'ДИ',
+        priceFrom: 1100,
+        nextSlot: 'Сегодня, 18:00',
+        tgHandle: '@timur_barber_kzn',
+        avatarBg: 'from-stone-700 to-rose-900',
+        initials: 'ТХ',
         verified: true,
+        isTop: false,
+        isModelCall: false,
+        isPaused: false,
         status: 'approved',
-        bio: 'Естественный перманентный макияж без миграции цвета в синий или красный. Немецкие пигменты Perma Blend и Etalon Mix, одноразовые модули, двухэтапная анестезия.',
+        bio: 'Классические и современные мужские стрижки, фейд, моделирование бороды с распариванием горячим полотенцем и опасной бритвой.',
         portfolio: [
-          { title: 'Пудровые брови с мягкой растушёвкой', gradient: 'from-stone-200 via-amber-100 to-rose-100', tag: 'Пудровые брови' },
-          { title: 'Акварельные губы с выравниванием контура', gradient: 'from-rose-200 via-pink-200 to-red-100', tag: 'Акварельные губы' },
-          { title: 'Заполнение межресничного пространства', gradient: 'from-slate-200 via-stone-100 to-amber-100', tag: 'Межресничка' }
+          { title: 'Кроп с плавным фейдом + моделирование бороды', gradient: 'from-stone-200 via-rose-100 to-amber-100', tag: 'Стрижка + борода' }
         ],
         services: [
-          { id: 's1', name: 'Пудровые брови (первичная процедура)', duration: 120, price: 5500 },
-          { id: 's2', name: 'Акварельные губы (нюдовый оттенок)', duration: 130, price: 6000 },
-          { id: 's3', name: 'Межресничка с лёгкой растушёвкой', duration: 90, price: 4500 },
-          { id: 's4', name: 'Коррекция ПМ (через 1–2 месяца)', duration: 80, price: 3500 }
+          { id: 's1', name: 'Комплекс: мужская стрижка + борода', duration: 75, price: 1800 },
+          { id: 's2', name: 'Мужская стрижка + укладка', duration: 45, price: 1200 }
         ],
-        slots: ['Завтра, 13:00', 'Чт, 11:00', 'Пт, 14:30'],
+        slots: ['Сегодня, 18:00', 'Сегодня, 20:00', 'Завтра, 12:00'],
         reviews: [
-          { author: 'Ляйсан Г.', date: '5 дней назад', rating: 5, text: 'Брови зажили очень нежно, никто даже не догадывается, что это перманент!' }
+          { author: 'Руслан А.', date: 'Вчера', rating: 5, text: 'Лучший фейд в центре Казани, всегда точно по времени.' }
         ]
       },
       {
         id: 'm9',
-        name: 'Артур Сафин',
-        title: 'Старший барбер • Мужские стрижки и борода',
-        category: 'Барбершоп / Мужской уход',
-        district: 'Вахитовский',
-        address: 'ул. Кремлёвская, 21 (м. Кремлёвская)',
+        name: 'Светлана Волкова',
+        title: 'Массажист-эстетист • Спина, лимфодренаж, SPA',
+        category: 'Массаж и SPA',
+        district: 'Кировский',
+        address: 'ул. Клары Цеткин, 18 (Адмиралтейская слобода)',
         format: 'В студии',
         rating: 4.97,
-        reviewsCount: 128,
-        experience: '7 лет опыта',
-        priceFrom: 1200,
-        nextSlot: 'Сегодня, 19:00',
-        tgHandle: '@artur_barber_kzn',
-        avatarBg: 'from-slate-700 to-zinc-900',
-        initials: 'АС',
+        reviewsCount: 76,
+        experience: '9 лет опыта',
+        priceFrom: 1500,
+        nextSlot: 'Завтра, 11:00',
+        tgHandle: '@svetlana_spa_kzn',
+        avatarBg: 'from-amber-400 to-pink-600',
+        initials: 'СВ',
         verified: true,
+        isTop: false,
+        isModelCall: false,
+        isPaused: false,
         status: 'approved',
-        bio: 'Точные мужские стрижки (кроп, фейд, классика), оформление бороды опасной бритвой с распариванием горячим полотенцем и камуфляж седины. Угощаю зерновым эспрессо.',
+        bio: 'Медицинское образование. Проработка триггерных точек спины и шейно-воротниковой зоны, лимфодренажный и скульптурно-буккальный массаж лица.',
         portfolio: [
-          { title: 'Стрижка Fade + укладка пастой', gradient: 'from-slate-300 via-zinc-200 to-stone-200', tag: 'Мужская стрижка' },
-          { title: 'Моделирование бороды + горячий компресс', gradient: 'from-amber-200 via-stone-200 to-slate-200', tag: 'Моделирование бороды' },
-          { title: 'Комплекс стрижка + борода + уход', gradient: 'from-zinc-200 via-slate-200 to-amber-100', tag: 'Комплекс' }
+          { title: 'SPA-кабинет с ароматерапией и кедровой бочкой', gradient: 'from-amber-100 via-rose-100 to-stone-100', tag: 'SPA-программа' }
         ],
         services: [
-          { id: 's1', name: 'Мужская стрижка (мытьё головы + укладка)', duration: 60, price: 1600 },
-          { id: 's2', name: 'Комплекс: мужская стрижка + моделирование бороды', duration: 90, price: 2400 },
-          { id: 's3', name: 'Моделирование бороды и усов', duration: 45, price: 1200 },
-          { id: 's4', name: 'Камуфляж седины головы / бороды', duration: 40, price: 1400 }
+          { id: 's1', name: 'Оздоровительный массаж спины и ШВЗ (45 мин)', duration: 45, price: 1500 },
+          { id: 's2', name: 'Общий релакс-массаж всего тела (60 мин)', duration: 60, price: 2200 }
         ],
-        slots: ['Сегодня, 19:00', 'Завтра, 11:30', 'Завтра, 15:00', 'Завтра, 18:30'],
+        slots: ['Завтра, 11:00', 'Завтра, 15:30', 'Чт, 12:00'],
         reviews: [
-          { author: 'Руслан М.', date: 'Вчера', rating: 5, text: 'Лучший фейд в центре Казани. Стригусь у Артура два года.' }
+          { author: 'Наталья Б.', date: '6 дней назад', rating: 5, text: 'После первого сеанса ушла тяжесть в плечах и шее. Золотые руки!' }
         ]
       },
       {
         id: 'm10',
-        name: 'Елена Кузнецова',
-        title: 'Подолог-эстетист • Медицинский педикюр',
-        category: 'Подология',
-        district: 'Кировский',
-        address: 'ул. Краснококшайская, 92 (кабинет подологии)',
-        format: 'В студии',
-        rating: 5.0,
-        reviewsCount: 54,
-        experience: '9 лет опыта',
-        priceFrom: 2200,
-        nextSlot: 'Завтра, 10:00',
-        tgHandle: '@elena_podolog_kzn',
-        avatarBg: 'from-emerald-500 to-teal-700',
-        initials: 'ЕК',
+        name: 'Анна Белова',
+        title: 'Мастер маникюра • На дому (уютный отдельный кабинет)',
+        category: 'Ногтевой сервис',
+        district: 'Авиастроительный',
+        address: 'ул. Копылова, 5 (м. Авиастроительная)',
+        format: 'На дому',
+        rating: 4.95,
+        reviewsCount: 64,
+        experience: '4 года опыта',
+        priceFrom: 1200,
+        nextSlot: 'Сегодня, 18:30',
+        tgHandle: '@anna_nails_avia',
+        avatarBg: 'from-pink-400 to-rose-500',
+        initials: 'АБ',
         verified: true,
+        isTop: false,
+        isModelCall: true,
+        modelOfferText: 'Ищу модель на наращивание на верхние формы — 1300 ₽',
+        isPaused: false,
         status: 'approved',
-        bio: 'Парамедицинский педикюр, работа с вросшими ногтями, установка коррекционной системы «Титановая нить», зачистка онихолизиса, обработка трещин и мозолей без боли.',
+        bio: 'Оборудованное рабочее место в 2 минутах от метро Авиастроительная. Сухожар ГП-10, одноразовые пилки, палитра более 220 оттенков.',
         portfolio: [
-          { title: 'Медицинский педикюр сложной стопы', gradient: 'from-emerald-100 via-teal-100 to-slate-100', tag: 'Медицинский педикюр' },
-          { title: 'Установка титановой нити при врастании', gradient: 'from-sky-100 via-emerald-100 to-teal-50', tag: 'Титановая нить' },
-          { title: 'Обработка гиперкератоза и трещин', gradient: 'from-teal-100 via-cyan-100 to-slate-100', tag: 'Обработка трещин' }
+          { title: 'Наращивание миндаль + нежный дизайн', gradient: 'from-rose-200 via-pink-100 to-white', tag: 'Наращивание' }
         ],
         services: [
-          { id: 's1', name: 'Парамедицинский педикюр (обработка стоп и ногтей)', duration: 90, price: 2800 },
-          { id: 's2', name: 'Коррекция вросшего ногтя + титановая нить', duration: 60, price: 3200 },
-          { id: 's3', name: 'Локальная обработка трещин / стержневой мозоли', duration: 45, price: 2200 }
+          { id: 's1', name: 'Маникюр + укрепление + покрытие гель-лак', duration: 90, price: 1400 },
+          { id: 's2', name: 'Наращивание ногтей + покрытие', duration: 130, price: 2000 }
         ],
-        slots: ['Завтра, 10:00', 'Завтра, 13:00', 'Чт, 12:00'],
+        slots: ['Сегодня, 18:30', 'Завтра, 10:30', 'Завтра, 16:00'],
         reviews: [
-          { author: 'Наталья Б.', date: '4 дня назад', rating: 5, text: 'Огромное спасибо Елене! Избавила от боли с вросшим ногтем за один приём.' }
+          { author: 'Юлия П.', date: '3 дня назад', rating: 5, text: 'Очень уютно и чисто, сделала всё быстро и ровно!' }
         ]
       },
       {
         id: 'm11',
-        name: 'Эльвира Сабирова',
-        title: 'Лэшмейкер • Классика и объёмы 2D–3D',
-        category: 'Брови и ресницы',
+        name: 'Елена Соколова',
+        title: 'Подолог • Парамедицинский педикюр и восстановление ногтей',
+        category: 'Подология',
         district: 'Приволжский',
-        address: 'ул. Зорге, 66 (м. Горки)',
-        format: 'На дому',
-        rating: 4.92,
-        reviewsCount: 64,
-        experience: '3 года опыта',
-        priceFrom: 1400,
-        nextSlot: 'Сегодня, 18:30',
-        tgHandle: '@elvira_lashes_kzn',
-        avatarBg: 'from-pink-400 to-rose-500',
-        initials: 'ЭС',
-        verified: false,
+        address: 'ул. Юлиуса Фучика, 90 (м. Дубравная)',
+        format: 'В студии',
+        rating: 4.99,
+        reviewsCount: 89,
+        experience: '8 лет опыта',
+        priceFrom: 2000,
+        nextSlot: 'Завтра, 10:00',
+        tgHandle: '@podolog_kzn_elena',
+        avatarBg: 'from-rose-400 to-stone-600',
+        initials: 'ЕС',
+        verified: true,
         isTop: false,
-        isModelCall: true,
-        modelOfferText: 'Горящее окно сегодня: объём 2D за 1100 ₽',
-        activeUntil: '20.01.2027',
+        isModelCall: false,
         isPaused: false,
         status: 'approved',
-        bio: 'Наращивание ресниц от классики до мокрого эффекта и лучиков. Анатомическая кушетка с ортопедическим матрасом — можно выспаться во время процедуры. Носка от 5 недель.',
+        bio: 'Деликатная работа со сложными стопами, вросшими ногтями, установка титановой нити, обработка трещин и мозолей без боли.',
         portfolio: [
-          { title: 'Мокрый эффект 2D, изгиб L', gradient: 'from-rose-200 via-pink-100 to-purple-100', tag: 'Наращивание 2D–3D' },
-          { title: 'Классика в коричневом оттенке', gradient: 'from-amber-100 via-stone-200 to-rose-100', tag: 'Классика' },
-          { title: 'Эффект Кайли с лучиками', gradient: 'from-pink-200 via-rose-100 to-amber-100', tag: 'Лучики' }
+          { title: 'Стерильный подологический кабинет', gradient: 'from-stone-100 via-rose-50 to-pink-100', tag: 'Парамедицинский педикюр' }
         ],
         services: [
-          { id: 's1', name: 'Классическое наращивание ресниц', duration: 110, price: 1400 },
-          { id: 's2', name: 'Объём 2D–3D / Мокрый эффект', duration: 130, price: 1800 },
-          { id: 's3', name: 'Снятие чужой работы без перенаращивания', duration: 30, price: 400 }
+          { id: 's1', name: 'Парамедицинский педикюр (полная обработка)', duration: 75, price: 2500 },
+          { id: 's2', name: 'Установка коррекционной системы (титановая нить)', duration: 45, price: 2200 }
         ],
-        slots: ['Сегодня, 18:30', 'Завтра, 11:00', 'Завтра, 15:00'],
+        slots: ['Завтра, 10:00', 'Завтра, 14:30', 'Чт, 11:00'],
         reviews: [
-          { author: 'Индира Л.', date: '2 недели назад', rating: 5, text: 'Очень лёгкие реснички, совсем не чувствуются на глазах и носятся долго.' }
+          { author: 'Галина М.', date: '5 дней назад', rating: 5, text: 'Огромное спасибо за помощь, проблема решилась с первого визита!' }
         ]
       },
       {
         id: 'm12',
-        name: 'Мария Соколова',
-        title: 'Специалист аппаратной коррекции фигуры (LPG)',
-        category: 'Массаж и SPA',
-        district: 'Авиастроительный',
-        address: 'ул. Копылова, 5/1 (м. Авиастроительная)',
-        format: 'В студии',
-        rating: 4.93,
-        reviewsCount: 51,
-        experience: '4 года опыта',
-        priceFrom: 1500,
-        nextSlot: 'Завтра, 11:00',
-        tgHandle: '@maria_lpg_kzn',
-        avatarBg: 'from-indigo-400 to-blue-600',
-        initials: 'МС',
+        name: 'Милена Якупова',
+        title: 'Бровист и ламимейкер • Идеальные брови за 40 минут',
+        category: 'Ресницы и брови',
+        district: 'Советский',
+        address: 'ул. Аделя Кутуя, 110Д',
+        format: 'На дому',
+        rating: 4.96,
+        reviewsCount: 53,
+        experience: '3 года опыта',
+        priceFrom: 900,
+        nextSlot: 'Сегодня, 19:00',
+        tgHandle: '@milena_brows_kzn',
+        avatarBg: 'from-pink-400 to-amber-500',
+        initials: 'МЯ',
         verified: true,
+        isTop: false,
+        isModelCall: true,
+        modelOfferText: 'Ищу модель на долговременную укладку бровей — 900 ₽',
+        isPaused: false,
         status: 'approved',
-        bio: 'Оригинальный аппарат LPG Cellu M6, антицеллюлитные и детокс-обёртывания Arosha, прессотерапия. Индивидуальный костюм выдаю на первом сеансе.',
+        bio: 'Подбираю форму и оттенок под ваш цветотип без затемнения волоска. Работаю на красителях Bronsun, Shik, Thuya.',
         portfolio: [
-          { title: 'LPG-массаж всего тела (45 мин)', gradient: 'from-indigo-100 via-sky-100 to-blue-100', tag: 'LPG-массаж' },
-          { title: 'Бандажное SPA-обёртывание Arosha', gradient: 'from-emerald-100 via-teal-100 to-cyan-100', tag: 'SPA-обёртывание' },
-          { title: 'Комплекс LPG + прессотерапия', gradient: 'from-blue-100 via-indigo-100 to-purple-100', tag: 'Комплекс' }
+          { title: 'Естественная коррекция + окрашивание краской', gradient: 'from-amber-100 via-rose-100 to-pink-100', tag: 'Архитектура бровей' }
         ],
         services: [
-          { id: 's1', name: 'LPG-массаж всего тела (45 мин)', duration: 45, price: 1500 },
-          { id: 's2', name: 'SPA-обёртывание + лимфодренаж', duration: 80, price: 2700 },
-          { id: 's3', name: 'Комплекс: LPG-массаж + прессотерапия', duration: 75, price: 2300 }
+          { id: 's1', name: 'Коррекция + окрашивание бровей', duration: 40, price: 1000 },
+          { id: 's2', name: 'Долговременная укладка + коррекция + окрашивание', duration: 55, price: 1500 }
         ],
-        slots: ['Завтра, 11:00', 'Завтра, 14:30', 'Завтра, 18:00'],
+        slots: ['Сегодня, 19:00', 'Завтра, 12:30', 'Завтра, 17:30'],
         reviews: [
-          { author: 'Светлана О.', date: '6 дней назад', rating: 5, text: 'За курс из 8 процедур ушло 4 см в талии, кожа стала заметно плотнее.' }
+          { author: 'Алина Ш.', date: '2 дня назад', rating: 5, text: 'Очень естественные брови, идеально подобрала цвет!' }
         ]
       },
       {
         id: 'm13',
-        name: 'Алия Нуриева',
-        title: 'Стилист-парикмахер • Стрижки и уходы',
+        name: 'Виктория Лебедева',
+        title: 'Мастер реконструкции волос • Кератин, ботокс, холодное восстановление',
         category: 'Волосы и колористика',
-        district: 'Авиастроительный',
-        address: 'ул. Ленинградская, 27 (Соцгород)',
-        format: 'На дому',
-        rating: 4.91,
-        reviewsCount: 43,
+        district: 'Московский',
+        address: 'ул. Восстания, 49 (м. Северный вокзал)',
+        format: 'В студии',
+        rating: 4.98,
+        reviewsCount: 97,
         experience: '5 лет опыта',
-        priceFrom: 1300,
-        nextSlot: 'Сегодня, 17:00',
-        tgHandle: '@aliya_hair_kzn',
-        avatarBg: 'from-orange-400 to-rose-500',
-        initials: 'АН',
-        verified: false,
+        priceFrom: 2400,
+        nextSlot: 'Завтра, 11:00',
+        tgHandle: '@vika_keratin_kzn',
+        avatarBg: 'from-rose-500 to-pink-600',
+        initials: 'ВЛ',
+        verified: true,
+        isTop: false,
+        isModelCall: false,
+        isPaused: false,
         status: 'approved',
-        bio: 'Женские стрижки любой сложности (каскад, боб, каре), полировка волос, холодное восстановление и вечерние укладки на брашинг или стайлер Dyson.',
+        bio: 'Выпрямление и питание волос любой сложности с мощной вытяжкой без едкого запаха. Состав смываю сразу — вы уходите с чистыми, рассыпчатыми волосами.',
         portfolio: [
-          { title: 'Стрижка удлинённое каре + укладка', gradient: 'from-amber-200 via-orange-100 to-rose-100', tag: 'Женская стрижка' },
-          { title: 'Холодный ботокс для блеска волос', gradient: 'from-rose-100 via-amber-100 to-yellow-100', tag: 'Кератин / Ботокс' },
-          { title: 'Объёмная укладка на стайлер', gradient: 'from-pink-100 via-rose-100 to-orange-100', tag: 'Укладка' }
+          { title: 'Глянцевое полотно после кератинового выпрямления', gradient: 'from-rose-200 via-amber-100 to-stone-100', tag: 'Кератин / Ботокс' }
         ],
         services: [
-          { id: 's1', name: 'Женская стрижка + мытьё и укладка', duration: 60, price: 1300 },
-          { id: 's2', name: 'Холодное восстановление / ботокс волос', duration: 90, price: 2400 },
-          { id: 's3', name: 'Вечерняя укладка локоны / брашинг', duration: 50, price: 1600 }
+          { id: 's1', name: 'Кератиновое выпрямление / Ботокс (до лопаток)', duration: 150, price: 3200 },
+          { id: 's2', name: 'Холодное многоступенчатое восстановление', duration: 75, price: 2400 }
         ],
-        slots: ['Сегодня, 17:00', 'Завтра, 10:30', 'Завтра, 15:00'],
+        slots: ['Завтра, 11:00', 'Завтра, 15:30', 'Чт, 13:00'],
         reviews: [
-          { author: 'Зульфия Р.', date: 'Неделю назад', rating: 5, text: 'Очень аккуратно подстригла каре, лежит идеально даже без укладки!' }
+          { author: 'Ксения Д.', date: '4 дня назад', rating: 5, text: 'Волосы как шёлк, сушу просто феном за 5 минут без утюжка!' }
         ]
       }
     ];
@@ -1292,7 +1248,7 @@
 
     function detectAdminAccess() {
       if (!APP_CONFIG.ADMIN_TELEGRAM_IDS || APP_CONFIG.ADMIN_TELEGRAM_IDS.length === 0) {
-        return true; // Демо-доступ открыт, пока не указан конкретный ADMIN_TELEGRAM_IDS
+        return true;
       }
       return Boolean(currentUserId && APP_CONFIG.ADMIN_TELEGRAM_IDS.includes(Number(currentUserId)));
     }
@@ -1304,6 +1260,7 @@
       district: 'all',
       format: 'all',
       onlyModels: false,
+      radarCollapsed: false,
       search: '',
       sort: 'popular',
       favorites: new Set(),
@@ -1315,13 +1272,12 @@
       selectedMasterId: null,
       selectedServiceId: null,
       selectedSlot: null,
-      modalInnerTab: 'services', // 'services' | 'portfolio' | 'reviews'
-      bookingStepOpen: false,
-      rescheduleBookingId: null
+      modalInnerTab: 'services',
+      bookingStepOpen: false
     };
 
     // =========================================================================
-    // СОХРАНЕНИЕ И ЗАГРУЗКА ДАННЫХ (SUPABASE + LOCALSTORAGE FALLBACK)
+    // СОХРАНЕНИЕ И ЗАГРУЗКА ДАННЫХ (LOCALSTORAGE + SUPABASE)
     // =========================================================================
     function saveStateToLocal() {
       try {
@@ -1422,6 +1378,98 @@
       } catch (err) {
         console.warn('Supabase booking upsert warning:', err);
       }
+    }
+
+    // =========================================================================
+    // BEAUTY-РАДАР КАЗАНИ (7 РАЙОНОВ И РАСЧЁТ ВРЕМЕНИ В ПУТИ)
+    // =========================================================================
+    const KAZAN_DISTRICTS_MAP = {
+      'Вахитовский': { coords: { x: 50, y: 54 }, label: 'Центр / Вахитовский' },
+      'Ново-Савиновский': { coords: { x: 56, y: 34 }, label: 'Квартал / Ново-Савиновский' },
+      'Приволжский': { coords: { x: 64, y: 74 }, label: 'Горки / Приволжский' },
+      'Советский': { coords: { x: 76, y: 48 }, label: 'Арт Сити / Советский' },
+      'Московский': { coords: { x: 36, y: 36 }, label: 'Яшьлек / Московский' },
+      'Кировский': { coords: { x: 24, y: 54 }, label: 'Залесный / Кировский' },
+      'Авиастроительный': { coords: { x: 44, y: 18 }, label: 'Соцгород / Авиастроительный' }
+    };
+
+    function calculateBeautyTravelETA(masterDistrict, clientDistrict) {
+      if (!clientDistrict || clientDistrict === 'all') {
+        return { minutes: 20, text: '~15–25 мин по Казани' };
+      }
+      if (masterDistrict === clientDistrict) {
+        return { minutes: 10, text: '~10–15 мин (рядом с вами)' };
+      }
+      const mCoord = KAZAN_DISTRICTS_MAP[masterDistrict]?.coords || { x: 50, y: 50 };
+      const cCoord = KAZAN_DISTRICTS_MAP[clientDistrict]?.coords || { x: 50, y: 50 };
+      const dist = Math.sqrt(Math.pow(mCoord.x - cCoord.x, 2) + Math.pow(mCoord.y - cCoord.y, 2));
+      const mins = Math.max(15, Math.round((12 + dist * 0.55) / 5) * 5);
+      return { minutes: mins, text: `~${mins}–${mins + 10} мин в пути` };
+    }
+
+    function toggleBeautyRadar() {
+      state.radarCollapsed = !state.radarCollapsed;
+      const bodyEl = document.getElementById('beautyRadarBody');
+      const btnEl = document.getElementById('toggleBeautyRadarBtn');
+      if (bodyEl) bodyEl.classList.toggle('hidden', state.radarCollapsed);
+      if (btnEl) btnEl.textContent = state.radarCollapsed ? 'Развернуть' : 'Свернуть';
+    }
+
+    function renderBeautyRadar(filteredMasters) {
+      const dotsLayer = document.getElementById('beautyRadarDotsLayer');
+      const zoneLabel = document.getElementById('beautyRadarZoneLabel');
+      const countEl = document.getElementById('beautyRadarCount');
+      const nearestNameEl = document.getElementById('beautyRadarNearestName');
+      const nearestEtaEl = document.getElementById('beautyRadarNearestEta');
+
+      if (zoneLabel) {
+        zoneLabel.textContent = state.district === 'all' ? 'Все 7 районов Казани' : `${state.district} район`;
+      }
+
+      const activeList = filteredMasters && filteredMasters.length > 0
+        ? filteredMasters
+        : mastersData.filter(m => !m.isPaused && m.status !== 'pending');
+
+      if (countEl) {
+        countEl.textContent = `Рядом: ${activeList.length} мастеров`;
+      }
+
+      if (activeList.length > 0) {
+        const ranked = activeList
+          .map(m => ({ master: m, eta: calculateBeautyTravelETA(m.district, state.district) }))
+          .sort((a, b) => a.eta.minutes - b.eta.minutes);
+        const best = ranked[0];
+        if (nearestNameEl) nearestNameEl.textContent = `${best.master.name} • ${best.master.district}`;
+        if (nearestEtaEl) nearestEtaEl.textContent = `${best.master.nextSlot || 'Окно сегодня'} (${best.eta.text})`;
+      } else {
+        if (nearestNameEl) nearestNameEl.textContent = 'Нет мастеров по фильтру';
+        if (nearestEtaEl) nearestEtaEl.textContent = 'Попробуйте выбрать другой район';
+      }
+
+      if (!dotsLayer) return;
+      dotsLayer.innerHTML = activeList.slice(0, 13).map((m, idx) => {
+        const dInfo = KAZAN_DISTRICTS_MAP[m.district];
+        const angle = (idx * 137.5) * (Math.PI / 180);
+        const jitterX = Math.cos(angle) * (4 + (idx % 3) * 3);
+        const jitterY = Math.sin(angle) * (4 + (idx % 3) * 3);
+        const rawX = (dInfo ? dInfo.coords.x : 50) + jitterX;
+        const rawY = (dInfo ? dInfo.coords.y : 50) + jitterY;
+        const clampedX = Math.max(14, Math.min(86, Math.round(rawX)));
+        const clampedY = Math.max(14, Math.min(86, Math.round(rawY)));
+
+        return `
+          <button
+            type="button"
+            onclick="openMasterModal('${m.id}')"
+            title="${m.name} (${m.district})"
+            style="left: ${clampedX}%; top: ${clampedY}%;"
+            class="group absolute -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 flex items-center justify-center cursor-pointer focus:outline-none"
+          >
+            <span class="beauty-radar-ping absolute inset-0 rounded-full ${m.isModelCall ? 'bg-amber-400' : 'bg-rose-400'}"></span>
+            <span class="relative w-2.5 h-2.5 rounded-full border border-white ${m.isModelCall ? 'bg-amber-500 shadow-[0_0_8px_#f59e0b]' : 'bg-rose-500 shadow-[0_0_8px_#f43f5e]'} group-hover:scale-150 transition"></span>
+          </button>
+        `;
+      }).join('');
     }
 
     // =========================================================================
@@ -1588,7 +1636,7 @@
         const isCurrent = btn.getAttribute('data-tab') === tabName;
         btn.classList.toggle('text-rose-500', isCurrent);
         btn.classList.toggle('font-semibold', isCurrent);
-        btn.classList.toggle('text-slate-400', !isCurrent);
+        btn.classList.toggle('text-stone-400', !isCurrent);
         btn.classList.toggle('font-medium', !isCurrent);
       });
 
@@ -1643,8 +1691,8 @@
             onclick="selectCategory('${cat.id}')"
             class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition active:scale-95 ${
               active
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
+                ? 'bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-xs'
+                : 'bg-white text-stone-700 border border-rose-100 hover:border-rose-300'
             }"
           >
             <span>${cat.icon}</span>
@@ -1664,8 +1712,8 @@
               onclick="toggleSubservice('${sub.replace(/'/g, "\\'")}')"
               class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium border transition ${
                 isSubActive
-                  ? 'bg-rose-500 text-white border-rose-500'
-                  : 'bg-white text-slate-600 border-slate-200 hover:border-rose-300'
+                  ? 'bg-rose-500 text-white font-bold border-rose-500'
+                  : 'bg-white text-stone-600 border-rose-100 hover:border-rose-300'
               }"
             >
               ${sub}
@@ -1694,9 +1742,9 @@
       const btn = document.getElementById('hotModelsFilterBtn');
       if (!btn) return;
       if (state.onlyModels) {
-        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500 text-white border border-amber-500 shadow-xs transition active:scale-95';
+        btn.className = 'shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500 text-white border border-amber-500 shadow-xs transition active:scale-95';
       } else {
-        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/80 hover:bg-amber-100 transition active:scale-95';
+        btn.className = 'shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/80 hover:bg-amber-100 transition active:scale-95';
       }
     }
 
@@ -1713,7 +1761,7 @@
         showToast('Удалено из избранного', 'Мастер убран из вашего списка', '🤍');
       } else {
         state.favorites.add(masterId);
-        showToast('Добавлено в избранное', 'Мастер сохранён в закладках', '❤️');
+        showToast('Добавлено в избранное', 'Мастер сохранён в закладках', '💖');
       }
       saveStateToLocal();
       updateBadges();
@@ -1725,34 +1773,36 @@
     function buildMasterCardHTML(m) {
       const isFav = state.favorites.has(m.id);
       const topServices = (m.services || []).slice(0, 2);
+      const eta = calculateBeautyTravelETA(m.district, state.district);
+
       return `
         <article
           onclick="openMasterModal('${m.id}')"
-          class="bg-white rounded-2xl p-3.5 border ${m.isTop ? 'border-amber-300/90 shadow-sm' : 'border-slate-100 shadow-2xs'} space-y-3 cursor-pointer active:scale-[0.995] transition"
+          class="bg-white rounded-3xl p-3.5 border ${m.isTop ? 'border-rose-300 shadow-md shadow-rose-900/5' : 'border-rose-100'} space-y-3 cursor-pointer active:scale-[0.995] transition"
         >
           ${m.isModelCall ? `
-            <div class="bg-gradient-to-r from-amber-50 to-rose-50 border border-amber-200/80 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold text-amber-900 truncate">🔥 ${m.modelOfferText || 'Ищу модель • Спеццена на ближайшее окно'}</span>
+            <div class="bg-gradient-to-r from-amber-50 to-rose-50 border border-amber-200/70 rounded-2xl px-2.5 py-1.5 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-amber-900 truncate">🔥 ${m.modelOfferText || 'Ищу модель на спец. условиях'}</span>
               <span class="text-[10px] font-extrabold text-rose-600 shrink-0">Модель</span>
             </div>
           ` : ''}
 
           <div class="flex items-start gap-3">
             <div class="w-13 h-13 rounded-2xl bg-gradient-to-br ${m.avatarBg || 'from-rose-400 to-pink-600'} text-white font-bold text-base flex items-center justify-center shrink-0 shadow-xs">
-              ${m.initials || 'КБ'}
+              ${m.initials || 'МК'}
             </div>
 
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-1.5">
-                <h3 class="text-sm font-bold text-slate-900 truncate">${m.name}</h3>
-                ${m.verified ? '<span title="Проверенный мастер" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-sky-500 text-white text-[10px] font-bold shrink-0">✓</span>' : ''}
+                <h3 class="text-sm font-bold text-stone-900 truncate">${m.name}</h3>
+                ${m.verified ? '<span title="Проверенный мастер" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold shrink-0">✓</span>' : ''}
                 ${m.isTop ? '<span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-md shrink-0">ТОП</span>' : ''}
               </div>
-              <p class="text-xs text-slate-500 truncate mt-0.5">${m.title}</p>
-              <div class="flex items-center flex-wrap gap-x-2 gap-y-1 text-[11px] text-slate-500 mt-1">
-                <span class="font-bold text-slate-800">★ ${Number(m.rating || 5).toFixed(2)} <span class="font-normal text-slate-400">(${m.reviewsCount || 1})</span></span>
+              <p class="text-xs text-stone-500 truncate mt-0.5">${m.title}</p>
+              <div class="flex items-center flex-wrap gap-x-2 gap-y-1 text-[11px] text-stone-500 mt-1">
+                <span class="font-bold text-stone-800">★ ${Number(m.rating || 5).toFixed(2)} <span class="font-normal text-stone-400">(${m.reviewsCount || 1})</span></span>
                 <span>•</span>
-                <span class="text-rose-600 font-medium">${m.district}</span>
+                <span class="text-rose-500 font-semibold">${m.district}</span>
                 <span>•</span>
                 <span>${m.format}</span>
               </div>
@@ -1762,27 +1812,27 @@
               type="button"
               onclick="toggleFavorite('${m.id}', event)"
               aria-label="В избранное"
-              class="w-8 h-8 rounded-full bg-slate-50 hover:bg-rose-50 flex items-center justify-center shrink-0 text-base transition"
+              class="w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 flex items-center justify-center shrink-0 text-base transition"
             >
-              ${isFav ? '❤️' : '🤍'}
+              ${isFav ? '💖' : '🤍'}
             </button>
           </div>
 
-          <div class="bg-slate-50/90 rounded-xl p-2.5 space-y-1.5">
+          <div class="bg-[#fcf8f9] border border-rose-100/80 rounded-2xl p-2.5 space-y-1.5">
             ${topServices.map(s => `
               <div class="flex items-center justify-between text-xs gap-2">
-                <span class="text-slate-700 truncate">${s.name}</span>
-                <span class="font-bold text-slate-900 shrink-0">${s.price} ₽</span>
+                <span class="text-stone-700 truncate">${s.name}</span>
+                <span class="font-bold text-stone-900 shrink-0">${s.price} ₽</span>
               </div>
             `).join('')}
           </div>
 
           <div class="flex items-center justify-between pt-0.5 gap-2">
-            <div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
-              <span>🟢</span>
-              <span>Окно: ${m.nextSlot || 'По запросу'}</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-semibold text-rose-600 bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-xl truncate">
+              <span>🗓️</span>
+              <span class="truncate">${m.nextSlot} • ${eta.text}</span>
             </div>
-            <div class="text-xs font-bold text-slate-900">
+            <div class="text-xs font-extrabold text-stone-900 shrink-0">
               от ${m.priceFrom} ₽ <span class="text-rose-500 ml-1">→</span>
             </div>
           </div>
@@ -1807,12 +1857,14 @@
 
         if (state.subservice) {
           const subLower = state.subservice.toLowerCase();
-          if (subLower === 'свободно сегодня') {
-            if (!(m.nextSlot || '').toLowerCase().includes('сегодня')) return false;
+          if (subLower === 'горящие окна') {
+            if (!String(m.nextSlot || '').toLowerCase().includes('сегодня')) return false;
+          } else if (subLower === 'ищу модель') {
+            if (!m.isModelCall) return false;
           } else if (subLower === 'топ-рейтинг') {
-            if ((m.rating || 0) < 4.95) return false;
-          } else if (subLower === 'выезд на дом') {
-            if (m.format !== 'Выезд к клиенту') return false;
+            if ((m.rating || 0) < 4.98) return false;
+          } else if (subLower === 'в студии') {
+            if (m.format !== 'В студии') return false;
           } else {
             const haystack = `${m.title} ${m.bio} ${(m.services || []).map(s => s.name).join(' ')}`.toLowerCase();
             if (!haystack.includes(subLower.split(' ')[0])) return false;
@@ -1835,7 +1887,8 @@
         return (b.rating || 0) - (a.rating || 0);
       });
 
-      if (countEl) countEl.textContent = `Найдено мастеров: ${filtered.length}`;
+      if (countEl) countEl.textContent = `Мастеров: ${filtered.length}`;
+      renderBeautyRadar(filtered);
 
       if (filtered.length === 0) {
         listEl.innerHTML = '';
@@ -1847,7 +1900,7 @@
     }
 
     // =========================================================================
-    // ВКЛАДКА ИЗБРАННОЕ И ВКЛАДКА МОИ ЗАПИСИ
+    // ВКЛАДКА ИЗБРАННОЕ И ВКЛАДКА ЗАПИСИ
     // =========================================================================
     function renderFavorites() {
       const listEl = document.getElementById('favoritesList');
@@ -1883,33 +1936,33 @@
 
       if (emptyEl) emptyEl.classList.add('hidden');
       listEl.innerHTML = state.bookings.map(b => `
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-2xs space-y-2.5">
+        <div class="bg-white rounded-3xl p-3.5 border border-rose-100 space-y-2.5">
           <div class="flex items-start justify-between gap-2">
             <div>
               <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                b.status === 'Отменена' ? 'bg-slate-100 text-slate-500' : 'bg-emerald-50 text-emerald-700'
+                b.status === 'Отменена' ? 'bg-stone-100 text-stone-500' : 'bg-emerald-50 text-emerald-700'
               }">${b.status}</span>
-              <h3 class="text-sm font-bold text-slate-900 mt-1">${b.masterName}</h3>
-              <p class="text-xs text-slate-600">${b.serviceName}</p>
+              <h3 class="text-sm font-bold text-stone-900 mt-1">${b.masterName}</h3>
+              <p class="text-xs text-stone-600">${b.serviceName}</p>
             </div>
             <div class="text-right shrink-0">
-              <div class="text-sm font-extrabold text-slate-900">${b.price} ₽</div>
-              <div class="text-[11px] font-semibold text-rose-600 mt-0.5">${b.slot}</div>
+              <div class="text-sm font-extrabold text-stone-900">${b.price} ₽</div>
+              <div class="text-[11px] font-semibold text-rose-500 mt-0.5">${b.slot}</div>
             </div>
           </div>
 
-          <div class="text-[11px] text-slate-500 bg-slate-50 rounded-xl p-2.5 space-y-0.5">
-            <div>📍 ${b.address}</div>
+          <div class="text-[11px] text-stone-500 bg-[#fcf8f9] border border-rose-100/80 rounded-xl p-2.5 space-y-1">
+            <div>📍 ${b.address} (${b.district})</div>
             ${b.clientName ? `<div>👤 Клиент: ${b.clientName}</div>` : ''}
-            ${b.comment ? `<div>💬 Комментарий: ${b.comment}</div>` : ''}
+            ${b.comment ? `<div>💬 Пожелание: ${b.comment}</div>` : ''}
           </div>
 
           ${b.status !== 'Отменена' ? `
             <div class="flex items-center gap-2 pt-0.5">
-              <button type="button" onclick="openMasterModal('${b.masterId}')" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+              <button type="button" onclick="openMasterModal('${b.masterId}')" class="flex-1 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
                 Карточка мастера
               </button>
-              <button type="button" onclick="cancelBooking('${b.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+              <button type="button" onclick="cancelBooking('${b.id}')" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-semibold transition">
                 Отменить
               </button>
             </div>
@@ -1924,7 +1977,7 @@
       target.status = 'Отменена';
       syncBookingWithSupabase(target);
       renderBookings();
-      showToast('Запись отменена', 'Окошко освобождено у мастера', '📅');
+      showToast('Запись отменена', 'Окошко освобождено', '📅');
     }
 
     // =========================================================================
@@ -1958,22 +2011,22 @@
       listEl.innerHTML = allMyMasters.map(m => {
         const isPending = m.status === 'pending';
         return `
-          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-2xs space-y-2.5">
+          <div class="bg-white rounded-2xl p-3.5 border border-rose-100 space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${
                   isPending
                     ? 'bg-amber-100 text-amber-800'
                     : m.isPaused
-                      ? 'bg-slate-200 text-slate-700'
-                      : 'bg-emerald-100 text-emerald-700'
+                      ? 'bg-stone-100 text-stone-500'
+                      : 'bg-emerald-50 text-emerald-700'
                 }">
                   ${isPending ? '⏳ На модерации' : m.isPaused ? '⏸️ На паузе' : '✅ Опубликовано в каталоге'}
                 </span>
-                <h4 class="text-sm font-bold text-slate-900 mt-1">${m.name}</h4>
-                <p class="text-xs text-slate-500">${m.title} • ${m.district}</p>
+                <h4 class="text-sm font-bold text-stone-900 mt-1">${m.name}</h4>
+                <p class="text-xs text-stone-500">${m.title} • ${m.district}</p>
               </div>
-              <div class="text-xs font-extrabold text-slate-900">от ${m.priceFrom} ₽</div>
+              <div class="text-xs font-extrabold text-stone-900">от ${m.priceFrom} ₽</div>
             </div>
 
             <div class="flex items-center gap-2">
@@ -1988,11 +2041,11 @@
                   </div>
                 `}
               ` : `
-                <button type="button" onclick="openMasterModal('${m.id}')" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+                <button type="button" onclick="openMasterModal('${m.id}')" class="flex-1 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
                   Открыть карточку
                 </button>
                 <button type="button" onclick="toggleCabinetPause('${m.id}')" class="px-3 py-2 rounded-xl ${
-                  m.isPaused ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'
+                  m.isPaused ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
                 } text-xs font-bold transition">
                   ${m.isPaused ? '▶️ Включить' : '⏸️ Пауза'}
                 </button>
@@ -2015,7 +2068,7 @@
       renderCabinet();
       renderAdminPanel();
       renderCatalog();
-      showToast('Анкета опубликована!', `${approvedMaster.name} теперь в каталоге`, '✅');
+      showToast('Анкета опубликована!', `${approvedMaster.name} теперь в каталоге Казани`, '✅');
     }
 
     function rejectPendingMaster(masterId) {
@@ -2055,25 +2108,24 @@
       if (wrapper) wrapper.classList.toggle('hidden', !state.hasAdminRights);
       if (!state.hasAdminRights) return;
 
-      // 1. Очередь модерации
       const pendingBadge = document.getElementById('adminPendingCountBadge');
       const pendingList = document.getElementById('adminPendingList');
       if (pendingBadge) pendingBadge.textContent = state.myCabinetMasters.length;
       if (pendingList) {
         if (state.myCabinetMasters.length === 0) {
-          pendingList.innerHTML = '<div class="text-xs text-slate-400 text-center py-2">Новых заявок на модерацию пока нет</div>';
+          pendingList.innerHTML = '<div class="text-xs text-stone-400 text-center py-2">Новых заявок на модерацию пока нет</div>';
         } else {
           pendingList.innerHTML = state.myCabinetMasters.map(m => `
             <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <div class="text-xs font-bold text-slate-900">${m.name}</div>
-                  <div class="text-[11px] text-slate-600">${m.category} • ${m.district} • от ${m.priceFrom} ₽</div>
+                  <div class="text-xs font-bold text-stone-900">${m.name}</div>
+                  <div class="text-[11px] text-stone-600">${m.category} • ${m.district} • от ${m.priceFrom} ₽</div>
                 </div>
-                <span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">Новая</span>
+                <span class="text-[10px] font-bold text-amber-800 bg-amber-200/60 px-2 py-0.5 rounded-full">Новая</span>
               </div>
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="approveCabinetMaster('${m.id}')" class="flex-1 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">
+                <button type="button" onclick="approveCabinetMaster('${m.id}')" class="flex-1 py-1.5 rounded-lg bg-emerald-500 text-white text-[11px] font-bold">
                   ✓ Опубликовать
                 </button>
                 <button type="button" onclick="rejectPendingMaster('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold">
@@ -2085,7 +2137,6 @@
         }
       }
 
-      // 2. Рендер опубликованных анкет
       const query = (document.getElementById('adminSearchInput')?.value || '').trim().toLowerCase();
       const filtered = mastersData.filter(m => {
         if (!query) return true;
@@ -2103,21 +2154,21 @@
       if (!listEl) return;
 
       listEl.innerHTML = filtered.map(m => `
-        <div class="bg-white rounded-xl p-3 border border-slate-200/80 space-y-2">
+        <div class="bg-white rounded-xl p-3 border border-rose-100 space-y-2">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <span class="text-xs font-bold text-slate-900 truncate">${m.name}</span>
+                <span class="text-xs font-bold text-stone-900 truncate">${m.name}</span>
                 ${m.isTop ? '<span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 rounded font-bold">ТОП</span>' : ''}
-                ${m.isPaused ? '<span class="text-[10px] bg-slate-200 text-slate-700 px-1.5 rounded font-bold">Пауза</span>' : ''}
+                ${m.isPaused ? '<span class="text-[10px] bg-stone-100 text-stone-500 px-1.5 rounded font-bold">Пауза</span>' : ''}
               </div>
-              <div class="text-[11px] text-slate-500 truncate">${m.category} • ${m.district} • от ${m.priceFrom} ₽</div>
+              <div class="text-[11px] text-stone-500 truncate">${m.category} • ${m.district} • от ${m.priceFrom} ₽</div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="openEditMasterModal('${m.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-semibold">
+              <button type="button" onclick="openEditMasterModal('${m.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold">
                 ✏️ Изменить
               </button>
-              <button type="button" onclick="deletePublishedMaster('${m.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-semibold">
+              <button type="button" onclick="deletePublishedMaster('${m.id}')" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-rose-100 text-stone-600 hover:text-rose-600 text-[11px] font-semibold">
                 🗑️
               </button>
             </div>
@@ -2140,8 +2191,6 @@
       form.district.value = m.district || 'Вахитовский';
       form.format.value = m.format || 'В студии';
       form.priceFrom.value = m.priceFrom || 1000;
-      form.nextSlot.value = m.nextSlot || '';
-      form.activeUntil.value = m.activeUntil || '';
       form.verified.checked = Boolean(m.verified);
       form.isTop.checked = Boolean(m.isTop);
       form.isModelCall.checked = Boolean(m.isModelCall);
@@ -2170,8 +2219,6 @@
       m.district = form.district.value;
       m.format = form.format.value;
       m.priceFrom = Number(form.priceFrom.value) || m.priceFrom;
-      m.nextSlot = form.nextSlot.value.trim();
-      m.activeUntil = form.activeUntil.value.trim();
       m.verified = form.verified.checked;
       m.isTop = form.isTop.checked;
       m.isModelCall = form.isModelCall.checked;
@@ -2197,7 +2244,7 @@
     }
 
     // =========================================================================
-    // МОДАЛЬНОЕ ОКНО КАРТОЧКИ МАСТЕРА И ОНЛАЙН-ЗАПИСЬ
+    // МОДАЛЬНОЕ ОКНО КАРТОЧКИ МАСТЕРА И ЗАПИСИ
     // =========================================================================
     function openMasterModal(masterId) {
       const m = mastersData.find(item => item.id === masterId);
@@ -2245,6 +2292,7 @@
 
       const isFav = state.favorites.has(master.id);
       const selectedService = master.services.find(s => s.id === state.selectedServiceId) || master.services[0];
+      const eta = calculateBeautyTravelETA(master.district, state.district);
       const defaultClientName = currentTgUser
         ? [currentTgUser.first_name, currentTgUser.last_name].filter(Boolean).join(' ')
         : '';
@@ -2256,39 +2304,42 @@
       contentEl.innerHTML = `
         <div class="flex items-start gap-3">
           <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${master.avatarBg || 'from-rose-400 to-pink-600'} text-white font-bold text-xl flex items-center justify-center shrink-0">
-            ${master.initials || 'КБ'}
+            ${master.initials || 'МК'}
           </div>
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-1.5">
-              <h2 class="text-base font-extrabold text-slate-900 truncate">${master.name}</h2>
-              ${master.verified ? '<span class="w-4 h-4 rounded-full bg-sky-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0">✓</span>' : ''}
+              <h2 class="text-base font-extrabold text-stone-900 truncate">${master.name}</h2>
+              ${master.verified ? '<span class="w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0">✓</span>' : ''}
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">${master.title}</p>
+            <p class="text-xs text-stone-500 mt-0.5">${master.title}</p>
             <div class="flex items-center gap-2 text-xs mt-1.5">
-              <span class="font-bold text-slate-900">★ ${Number(master.rating || 5).toFixed(2)}</span>
-              <span class="text-slate-400">(${master.reviewsCount || 1} отзывов)</span>
-              <span class="text-slate-300">•</span>
-              <span class="text-slate-600">${master.experience || 'Опытный мастер'}</span>
+              <span class="font-bold text-stone-900">★ ${Number(master.rating || 5).toFixed(2)}</span>
+              <span class="text-stone-400">(${master.reviewsCount || 1} отзывов)</span>
+              <span class="text-stone-300">•</span>
+              <span class="text-stone-600">${master.experience || 'Опытный мастер'}</span>
             </div>
           </div>
         </div>
 
-        <div class="bg-slate-50 rounded-2xl p-3 text-xs text-slate-600 space-y-1">
-          <div class="font-semibold text-slate-800">📍 ${master.district} район • ${master.format}</div>
-          <div>${master.address}</div>
+        <div class="bg-rose-50/70 border border-rose-100 rounded-2xl p-3 text-xs text-stone-700 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-rose-600">📍 ${master.district} район • ${master.format}</span>
+            <span class="text-[11px] font-bold text-stone-500">${eta.text}</span>
+          </div>
+          <div class="text-stone-500">${master.address}</div>
         </div>
 
-        <p class="text-xs text-slate-600 leading-relaxed">${master.bio}</p>
+        <p class="text-xs text-stone-600 leading-relaxed">${master.bio}</p>
 
         <!-- Внутренние табы карточки -->
-        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
-          <button type="button" onclick="setModalInnerTab('services')" class="py-1.5 rounded-lg text-xs font-bold transition ${state.modalInnerTab === 'services' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">
+        <div class="grid grid-cols-3 gap-1.5 bg-rose-50/70 p-1 rounded-xl border border-rose-100">
+          <button type="button" onclick="setModalInnerTab('services')" class="py-1.5 rounded-lg text-xs font-bold transition ${state.modalInnerTab === 'services' ? 'bg-white text-rose-600 shadow-2xs' : 'text-stone-500'}">
             Услуги (${master.services.length})
           </button>
-          <button type="button" onclick="setModalInnerTab('portfolio')" class="py-1.5 rounded-lg text-xs font-bold transition ${state.modalInnerTab === 'portfolio' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">
+          <button type="button" onclick="setModalInnerTab('portfolio')" class="py-1.5 rounded-lg text-xs font-bold transition ${state.modalInnerTab === 'portfolio' ? 'bg-white text-rose-600 shadow-2xs' : 'text-stone-500'}">
             Работы (${(master.portfolio || []).length})
           </button>
-          <button type="button" onclick="setModalInnerTab('reviews')" class="py-1.5 rounded-lg text-xs font-bold transition ${state.modalInnerTab === 'reviews' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">
+          <button type="button" onclick="setModalInnerTab('reviews')" class="py-1.5 rounded-lg text-xs font-bold transition ${state.modalInnerTab === 'reviews' ? 'bg-white text-rose-600 shadow-2xs' : 'text-stone-500'}">
             Отзывы (${(master.reviews || []).length})
           </button>
         </div>
@@ -2301,21 +2352,21 @@
                 <div
                   onclick="selectModalService('${s.id}')"
                   class="p-3 rounded-2xl border cursor-pointer transition flex items-center justify-between gap-2 ${
-                    isSel ? 'border-rose-500 bg-rose-50/50' : 'border-slate-200/80 bg-white'
+                    isSel ? 'border-rose-500 bg-rose-50/70' : 'border-rose-100 bg-white'
                   }"
                 >
                   <div class="min-w-0">
-                    <div class="text-xs font-bold text-slate-900">${s.name}</div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">⏱ ${s.duration} мин</div>
+                    <div class="text-xs font-bold text-stone-900">${s.name}</div>
+                    <div class="text-[11px] text-stone-400 mt-0.5">⏱ ${s.duration} мин</div>
                   </div>
-                  <div class="text-sm font-extrabold text-slate-900 shrink-0">${s.price} ₽</div>
+                  <div class="text-sm font-extrabold text-rose-600 shrink-0">${s.price} ₽</div>
                 </div>
               `;
             }).join('')}
           </div>
 
           <div class="space-y-2 pt-1">
-            <div class="text-xs font-bold text-slate-800">Выберите свободное окошко:</div>
+            <div class="text-xs font-bold text-stone-800">Выберите свободное окошко:</div>
             <div class="flex flex-wrap gap-1.5">
               ${(master.slots || [master.nextSlot]).map(slot => `
                 <button
@@ -2323,8 +2374,8 @@
                   onclick="selectModalSlot('${slot}')"
                   class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
                     state.selectedSlot === slot
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
+                      ? 'bg-gradient-to-r from-rose-500 to-pink-500 text-white border-rose-500'
+                      : 'bg-white text-stone-700 border-rose-100 hover:border-rose-300'
                   }"
                 >
                   ${slot}
@@ -2334,25 +2385,25 @@
           </div>
 
           ${state.bookingStepOpen ? `
-            <form id="confirmBookingForm" onsubmit="submitBooking(event)" class="bg-rose-50/70 border border-rose-200/80 rounded-2xl p-3.5 space-y-2.5">
-              <div class="text-xs font-bold text-rose-950">Подтверждение записи • ${state.selectedSlot}</div>
+            <form id="confirmBookingForm" onsubmit="submitBooking(event)" class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 space-y-2.5">
+              <div class="text-xs font-bold text-rose-900">Подтверждение записи • ${state.selectedSlot}</div>
               <div class="grid grid-cols-1 gap-2">
                 <input
                   name="clientName"
                   type="text"
                   value="${defaultClientName}"
-                  placeholder="Ваше имя"
-                  class="w-full bg-white rounded-xl px-3 py-2 text-xs font-medium border border-rose-200/80 outline-none focus:ring-2 focus:ring-rose-400"
+                  placeholder="Ваше имя и телефон"
+                  class="w-full bg-white text-stone-900 rounded-xl px-3 py-2 text-xs font-medium border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40"
                 />
                 <input
                   name="comment"
                   type="text"
-                  placeholder="Пожелания мастеру (необязательно)"
-                  class="w-full bg-white rounded-xl px-3 py-2 text-xs border border-rose-200/80 outline-none focus:ring-2 focus:ring-rose-400"
+                  placeholder="Пожелание к процедуре (например: снятие покрытия)"
+                  class="w-full bg-white text-stone-900 rounded-xl px-3 py-2 text-xs border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40"
                 />
               </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs shadow-sm transition">
-                Подтвердить запись (${selectedService ? selectedService.price : master.priceFrom} ₽)
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 hover:opacity-95 text-white font-bold text-xs shadow-sm transition">
+                Записаться (${selectedService ? selectedService.price : master.priceFrom} ₽)
               </button>
             </form>
           ` : ''}
@@ -2361,15 +2412,15 @@
         ${state.modalInnerTab === 'portfolio' ? `
           <div class="grid grid-cols-2 gap-2.5">
             ${(master.portfolio || []).map(p => `
-              <div class="rounded-2xl overflow-hidden border border-slate-100 bg-slate-50">
+              <div class="rounded-2xl overflow-hidden border border-rose-100 bg-rose-50/30">
                 ${p.imageUrl ? `
                   <img src="${p.imageUrl}" alt="${p.title}" class="w-full h-32 object-cover" />
                 ` : `
-                  <div class="w-full h-32 bg-gradient-to-br ${p.gradient || 'from-rose-100 to-amber-100'} flex items-center justify-center p-3 text-center">
-                    <span class="text-[11px] font-bold text-slate-700">${p.tag || 'Работа мастера'}</span>
+                  <div class="w-full h-32 bg-gradient-to-br ${p.gradient || 'from-rose-200 to-pink-100'} flex items-center justify-center p-3 text-center">
+                    <span class="text-[11px] font-bold text-stone-700">${p.tag || 'Пример работы'}</span>
                   </div>
                 `}
-                <div class="p-2 text-[11px] font-medium text-slate-700 truncate">${p.title}</div>
+                <div class="p-2 text-[11px] font-medium text-stone-700 truncate">${p.title}</div>
               </div>
             `).join('')}
           </div>
@@ -2378,15 +2429,15 @@
         ${state.modalInnerTab === 'reviews' ? `
           <div class="space-y-2.5">
             ${(master.reviews || []).length === 0
-              ? '<div class="text-xs text-slate-400 text-center py-6">Пока нет отзывов — станьте первым клиентом!</div>'
+              ? '<div class="text-xs text-stone-400 text-center py-6">Пока нет отзывов — станьте первым клиентом!</div>'
               : (master.reviews || []).map(r => `
-                <div class="bg-slate-50 rounded-2xl p-3 space-y-1">
+                <div class="bg-[#fcf8f9] border border-rose-100 rounded-2xl p-3 space-y-1">
                   <div class="flex items-center justify-between text-xs">
-                    <span class="font-bold text-slate-900">${r.author}</span>
-                    <span class="text-[11px] text-slate-400">${r.date}</span>
+                    <span class="font-bold text-stone-900">${r.author}</span>
+                    <span class="text-[11px] text-stone-400">${r.date}</span>
                   </div>
                   <div class="text-amber-500 text-xs">${'★'.repeat(r.rating || 5)}</div>
-                  <p class="text-xs text-slate-600 leading-relaxed">${r.text}</p>
+                  <p class="text-xs text-stone-600 leading-relaxed">${r.text}</p>
                 </div>
               `).join('')
             }
@@ -2399,9 +2450,9 @@
         <button
           type="button"
           onclick="toggleFavorite('${master.id}', event)"
-          class="w-11 h-11 rounded-2xl bg-slate-100 flex items-center justify-center text-lg shrink-0"
+          class="w-11 h-11 rounded-2xl bg-rose-50 flex items-center justify-center text-lg shrink-0"
         >
-          ${isFav ? '❤️' : '🤍'}
+          ${isFav ? '💖' : '🤍'}
         </button>
 
         ${cleanHandle ? `
@@ -2409,7 +2460,7 @@
             href="https://t.me/${cleanHandle}"
             target="_blank"
             rel="noopener"
-            class="px-3.5 py-3 rounded-2xl bg-sky-50 text-sky-700 font-bold text-xs shrink-0"
+            class="px-3.5 py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 font-bold text-xs shrink-0"
           >
             Чат TG
           </a>
@@ -2418,7 +2469,7 @@
         <button
           type="button"
           onclick="toggleBookingFormInModal()"
-          class="flex-1 py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs shadow-md shadow-rose-500/20 transition"
+          class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:opacity-95 text-white font-bold text-xs shadow-md shadow-rose-500/20 transition"
         >
           ${state.bookingStepOpen ? 'Скрыть форму' : `Записаться • ${selectedService ? selectedService.price : master.priceFrom} ₽`}
         </button>
@@ -2442,6 +2493,7 @@
         serviceName: selectedService ? selectedService.name : master.title,
         price: selectedService ? selectedService.price : master.priceFrom,
         slot: state.selectedSlot || master.nextSlot,
+        district: master.district,
         address: master.address,
         clientName,
         comment,
@@ -2453,7 +2505,7 @@
       syncBookingWithSupabase(newBooking);
       closeMasterModal();
       switchTab('bookings');
-      showToast('Вы записаны!', `${master.name} • ${newBooking.slot}`, '📅');
+      showToast('Вы записаны!', `${master.name} • ${newBooking.slot}`, '✨');
     }
 
     // =========================================================================
@@ -2507,9 +2559,9 @@
       const row = document.createElement('div');
       row.className = 'grid grid-cols-12 gap-2 items-center';
       row.innerHTML = `
-        <input required name="serviceName[]" type="text" placeholder="Название услуги" class="col-span-7 bg-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:bg-white focus:ring-2 focus:ring-rose-400" />
-        <input required name="servicePrice[]" type="number" min="100" step="50" placeholder="Цена ₽" class="col-span-4 bg-slate-100 rounded-xl px-2.5 py-2 text-xs font-bold outline-none focus:bg-white focus:ring-2 focus:ring-rose-400" />
-        <button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-slate-400 hover:text-rose-500 text-xs font-bold">✕</button>
+        <input required name="serviceName[]" type="text" placeholder="Название услуги" class="col-span-7 bg-rose-50/50 text-stone-900 rounded-xl px-3 py-2 text-xs border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40" />
+        <input required name="servicePrice[]" type="number" min="100" step="50" placeholder="Цена ₽" class="col-span-4 bg-rose-50/50 text-stone-900 rounded-xl px-2.5 py-2 text-xs font-bold border border-rose-100 outline-none focus:ring-2 focus:ring-rose-400/40" />
+        <button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-stone-400 hover:text-rose-500 text-xs font-bold">✕</button>
       `;
       container.appendChild(row);
     }
@@ -2545,7 +2597,7 @@
             if (preview) {
               preview.classList.remove('hidden');
               preview.innerHTML = state.wizardUploadedPhotos.map(p => `
-                <img src="${p.imageUrl}" class="w-full h-20 object-cover rounded-xl border border-slate-200" />
+                <img src="${p.imageUrl}" class="w-full h-20 object-cover rounded-xl border border-rose-100" />
               `).join('');
             }
           };
@@ -2580,7 +2632,7 @@
           .filter(Boolean)
           .slice(0, 2)
           .map(w => w[0].toUpperCase())
-          .join('') || 'КБ';
+          .join('') || 'МК';
 
         const minPrice = Math.min(...services.map(s => s.price));
         const newMaster = {
@@ -2594,24 +2646,24 @@
           format: form.format.value,
           rating: 5.0,
           reviewsCount: 1,
-          experience: form.experience.value.trim() || 'Опытный специалист',
+          experience: form.experience.value.trim() || 'Опытный мастер',
           priceFrom: minPrice,
           nextSlot: 'Завтра, 12:00',
           tgHandle: currentTgUser?.username ? `@${currentTgUser.username}` : '',
-          avatarBg: 'from-rose-500 to-fuchsia-600',
+          avatarBg: 'from-rose-400 to-pink-600',
           initials,
           verified: false,
           isTop: false,
           isModelCall: form.isModelCall.checked,
-          modelOfferText: form.isModelCall.checked ? `Ищу модель • ${services[0].name} за ${minPrice} ₽` : '',
+          modelOfferText: form.isModelCall.checked ? `Ищу модель: ${services[0].name} за ${minPrice} ₽` : '',
           isPaused: false,
           status: 'pending',
-          bio: form.bio.value.trim() || 'Сертифицированный мастер в Казани. Запись через Telegram Mini App.',
+          bio: form.bio.value.trim() || 'Бьюти-мастер в Казани. Работаю на качественных материалах с соблюдением всех норм стерилизации.',
           portfolio: state.wizardUploadedPhotos.length > 0
             ? state.wizardUploadedPhotos
-            : [{ title: services[0].name, gradient: 'from-rose-100 via-pink-100 to-amber-100', tag: form.category.value }],
+            : [{ title: services[0].name, gradient: 'from-rose-200 via-pink-100 to-amber-100', tag: form.category.value }],
           services,
-          slots: ['Завтра, 12:00', 'Завтра, 15:00', 'Завтра, 18:00'],
+          slots: ['Завтра, 12:00', 'Завтра, 15:30', 'Чт, 11:00', 'Чт, 17:00'],
           reviews: []
         };
 
