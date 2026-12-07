@@ -51,6 +51,11 @@
       100% { transform: scale(2.4); opacity: 0; }
     }
 
+    @keyframes beautyRadarRingPulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.9; }
+    }
+
     .animate-slide-up {
       animation: slideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
@@ -60,12 +65,16 @@
     }
 
     .beauty-radar-sweep {
-      background: conic-gradient(from 0deg, rgba(244, 63, 94, 0.34) 0deg, rgba(236, 72, 153, 0.12) 48deg, transparent 100deg);
-      animation: beautyRadarSweep 4.5s linear infinite;
+      background: conic-gradient(from 0deg, rgba(244, 63, 94, 0.38) 0deg, rgba(236, 72, 153, 0.14) 55deg, transparent 115deg);
+      animation: beautyRadarSweep 4.2s linear infinite;
     }
 
     .beauty-radar-ping {
       animation: beautyRadarPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    .beauty-radar-ring {
+      animation: beautyRadarRingPulse 3.5s ease-in-out infinite;
     }
 
     .tma-shell {
@@ -200,63 +209,97 @@
       <!-- Вкладка 1: Каталог мастеров + Beauty-радар -->
       <section id="viewCatalog" class="space-y-3.5">
 
-        <!-- Beauty-радар свободных окошек по 7 районам Казани -->
-        <div class="bg-gradient-to-br from-[#fff5f7] via-[#fff9fb] to-[#fdf2f8] rounded-3xl p-3.5 border border-rose-200/80 shadow-sm shadow-rose-900/5 space-y-2.5">
+        <!-- Beauty-радар свободных окошек на сегодня по 7 районам Казани -->
+        <div class="bg-gradient-to-br from-[#fff3f6] via-[#fff9fb] to-[#fdf2f8] rounded-3xl p-3.5 border border-rose-200/90 shadow-md shadow-rose-900/5 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="relative flex h-2.5 w-2.5">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="relative flex h-2.5 w-2.5 shrink-0">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
               </span>
-              <div>
-                <div class="text-xs font-extrabold tracking-wide text-rose-600 uppercase">Beauty-радар • Казань</div>
-                <div class="text-[11px] text-stone-500">Локация: <span id="beautyRadarZoneLabel" class="text-stone-900 font-semibold">Все 7 районов</span></div>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold tracking-wide text-rose-600 uppercase flex items-center gap-1.5">
+                  <span>Beauty-радар • Свободны сегодня</span>
+                </div>
+                <div class="text-[11px] text-stone-500 truncate">Зона: <span id="beautyRadarZoneLabel" class="text-stone-900 font-semibold">Все 7 районов Казани</span></div>
               </div>
             </div>
-            <button
-              id="toggleBeautyRadarBtn"
-              type="button"
-              onclick="toggleBeautyRadar()"
-              class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white text-rose-600 border border-rose-200/80 hover:bg-rose-50 transition"
-            >
-              Свернуть
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                id="radarModelsOnlyBtn"
+                type="button"
+                onclick="toggleRadarModelsOnly()"
+                class="text-[10px] font-bold px-2 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80 hover:bg-amber-100 transition"
+              >
+                🔥 Модели
+              </button>
+              <button
+                id="toggleBeautyRadarBtn"
+                type="button"
+                onclick="toggleBeautyRadar()"
+                class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white text-rose-600 border border-rose-200/80 hover:bg-rose-50 transition"
+              >
+                Свернуть
+              </button>
+            </div>
           </div>
 
-          <div id="beautyRadarBody" class="flex items-center gap-3.5 pt-0.5">
-            <!-- Круглый эстетичный радар Rose Gold -->
-            <div class="relative w-32 h-32 rounded-full bg-gradient-to-b from-white to-rose-50/90 border border-rose-200 shrink-0 overflow-hidden shadow-inner">
-              <div class="absolute inset-4 rounded-full border border-rose-200/70 border-dashed"></div>
-              <div class="absolute inset-9 rounded-full border border-rose-200/70"></div>
-              <div class="absolute left-1/2 top-0 bottom-0 w-px bg-rose-200/50"></div>
-              <div class="absolute top-1/2 left-0 right-0 h-px bg-rose-200/50"></div>
+          <div id="beautyRadarBody" class="space-y-2.5">
+            <div class="flex items-center gap-3.5">
+              <!-- Круглый интерактивный радар Rose Gold -->
+              <div class="relative w-36 h-36 rounded-full bg-gradient-to-b from-white via-[#fff7f9] to-rose-100/70 border-2 border-rose-200/90 shrink-0 overflow-hidden shadow-inner">
+                <div class="beauty-radar-ring absolute inset-3.5 rounded-full border border-rose-300/60 border-dashed"></div>
+                <div class="beauty-radar-ring absolute inset-8 rounded-full border border-rose-200/80"></div>
+                <div class="absolute inset-12 rounded-full border border-rose-200/60"></div>
+                <div class="absolute left-1/2 top-0 bottom-0 w-px bg-rose-200/50"></div>
+                <div class="absolute top-1/2 left-0 right-0 h-px bg-rose-200/50"></div>
 
-              <!-- Сканирующий луч -->
-              <div class="beauty-radar-sweep absolute inset-0 rounded-full pointer-events-none"></div>
+                <!-- Ориентиры секторов Казани -->
+                <span class="absolute top-1.5 left-1/2 -translate-x-1/2 text-[8px] font-bold uppercase tracking-wider text-rose-400/80 pointer-events-none">Квартал</span>
+                <span class="absolute bottom-1.5 left-1/2 -translate-x-1/2 text-[8px] font-bold uppercase tracking-wider text-rose-400/80 pointer-events-none">Горки</span>
+                <span class="absolute left-1.5 top-1/2 -translate-y-1/2 text-[8px] font-bold uppercase tracking-wider text-rose-400/80 pointer-events-none">Заречье</span>
+                <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[8px] font-bold uppercase tracking-wider text-rose-400/80 pointer-events-none">АртСити</span>
 
-              <!-- Центр (позиция клиента) -->
-              <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-rose-500 ring-4 ring-rose-500/20 z-10" title="Вы"></div>
+                <!-- Сканирующий луч -->
+                <div class="beauty-radar-sweep absolute inset-0 rounded-full pointer-events-none"></div>
 
-              <!-- Метки мастеров на радаре -->
-              <div id="beautyRadarDotsLayer" class="absolute inset-0 z-20"></div>
+                <!-- Центр (позиция клиента) -->
+                <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 ring-4 ring-rose-500/20 shadow-xs z-10" title="Вы (Центр)"></div>
+
+                <!-- Метки свободных сегодня мастеров на радаре -->
+                <div id="beautyRadarDotsLayer" class="absolute inset-0 z-20"></div>
+              </div>
+
+              <!-- Правая панель радара: счётчик и быстрый предпросмотр выбранного мастера -->
+              <div class="flex-1 min-w-0 space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span id="beautyRadarCount" class="font-extrabold text-emerald-600 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-full">🟢 Сегодня: 6</span>
+                  <span class="text-[10px] text-rose-500 font-bold">Live-окошки</span>
+                </div>
+
+                <!-- Мини-карточка выбранного на радаре мастера -->
+                <div id="beautyRadarPreviewCard" class="bg-white/95 border border-rose-100 rounded-2xl p-2.5 space-y-1.5 shadow-2xs">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[9px] uppercase tracking-wider font-extrabold text-emerald-600">🟢 Свободна сегодня</span>
+                    <span id="beautyRadarPreviewPrice" class="text-[11px] font-extrabold text-stone-900">от 1400 ₽</span>
+                  </div>
+                  <div id="beautyRadarNearestName" class="text-xs font-extrabold text-stone-900 truncate">Алина Закирова • Вахитовский</div>
+                  <div id="beautyRadarNearestEta" class="text-[11px] font-semibold text-rose-500 truncate">Сегодня, 17:30 • ~15 мин в пути</div>
+                  <button
+                    id="beautyRadarOpenPreviewBtn"
+                    type="button"
+                    onclick="openRadarSelectedMaster()"
+                    class="w-full mt-0.5 py-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 text-white text-[11px] font-bold shadow-2xs active:scale-95 transition"
+                  >
+                    Записаться на сегодня →
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <!-- Сводка ближайшего окошка и времени в пути -->
-            <div class="flex-1 min-w-0 space-y-2">
-              <div class="flex items-center justify-between text-[11px]">
-                <span id="beautyRadarCount" class="font-bold text-rose-600">Рядом: 13 мастеров</span>
-                <span class="text-[10px] text-amber-600 font-bold">✨ Без посредников</span>
-              </div>
-
-              <div class="bg-white/90 border border-rose-100 rounded-2xl p-2.5 space-y-1 shadow-2xs">
-                <div class="text-[10px] uppercase tracking-wider font-bold text-stone-400">Ближайшее окошко:</div>
-                <div id="beautyRadarNearestName" class="text-xs font-extrabold text-stone-900 truncate">Алина Закирова • Вахитовский</div>
-                <div id="beautyRadarNearestEta" class="text-[11px] font-bold text-rose-500">Сегодня, 17:30 • ~15 мин в пути</div>
-              </div>
-
-              <div class="text-[10px] text-stone-400 leading-tight">
-                Нажмите на розовую точку (или золотую 🔥 для моделей), чтобы открыть анкету.
-              </div>
+            <div class="flex items-center justify-between text-[10px] text-stone-400 px-1 pt-0.5 border-t border-rose-100/80">
+              <span>💖 Свободна сегодня • 🔥 Ищу модель</span>
+              <span>Нажмите на точку на радаре</span>
             </div>
           </div>
         </div>
@@ -344,6 +387,27 @@
 
       <!-- Вкладка 4: Кабинет мастера и модерация -->
       <section id="viewCabinet" class="hidden space-y-4">
+        <!-- Живой переключатель статуса «Свободна сегодня» для выхода на Beauty-радар -->
+        <div class="bg-white border border-rose-200/90 rounded-3xl p-3.5 shadow-xs space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="cabinetRadarPulseDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]"></span>
+              <div>
+                <div class="text-xs font-extrabold text-stone-900">Статус «Свободна сегодня»</div>
+                <div class="text-[11px] text-stone-500">Включите, чтобы сразу отображаться на Beauty-радаре</div>
+              </div>
+            </div>
+            <button
+              id="toggleTodayRadarStatusBtn"
+              type="button"
+              onclick="toggleMyTodayRadarStatus()"
+              class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500 text-white shadow-xs active:scale-95 transition"
+            >
+              🟢 На радаре
+            </button>
+          </div>
+        </div>
+
         <div class="bg-gradient-to-br from-[#3b1224] via-[#4c162d] to-[#26111c] text-white rounded-3xl p-4 shadow-md border border-rose-300/20 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold uppercase tracking-wider text-rose-300">Кабинет мастера / студии</span>
@@ -582,13 +646,13 @@
                 <span id="wizardPhotosCount" class="text-[11px] font-medium text-stone-400">0 / 6</span>
               </div>
               <label class="flex flex-col items-center justify-center gap-1 p-3.5 rounded-2xl border-2 border-dashed border-rose-200 hover:border-rose-400 bg-rose-50/40 cursor-pointer transition">
-                <span class="text-lg">📸</span>
-                <span class="text-xs font-semibold text-stone-700">Выбрать фото из галереи телефона</span>
-                <span class="text-[10px] text-stone-400">JPG, PNG, WEBP • Автосжатие под Telegram</span>
-                <input id="wizardPhotosInput" type="file" accept="image/*" multiple class="hidden" onchange="handleWizardPhotosUpload(event)" />
-              </label>
-              <div id="wizardPhotosPreview" class="hidden grid grid-cols-3 gap-2"></div>
-            </div>
+            <label class="flex items-center justify-between bg-emerald-50/80 border border-emerald-200/80 rounded-xl p-3 cursor-pointer">
+              <div>
+                <div class="text-xs font-bold text-emerald-900">🟢 Готова принять сегодня (выйти на радар)</div>
+                <div class="text-[11px] text-emerald-700">Ваша точка сразу появится на живом Beauty-радаре Казани</div>
+              </div>
+              <input type="checkbox" name="isFreeToday" checked class="w-4 h-4 rounded accent-emerald-500" />
+            </label>
 
             <label class="flex items-center justify-between bg-amber-50/80 border border-amber-200/80 rounded-xl p-3 cursor-pointer">
               <div>
@@ -697,6 +761,10 @@
               <input type="checkbox" name="isTop" class="w-4 h-4 rounded accent-amber-500" />
               <span>ТОП-закреп</span>
             </label>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 cursor-pointer col-span-2">
+              <input type="checkbox" name="isFreeToday" class="w-4 h-4 rounded accent-emerald-500" />
+              <span>🟢 Свободна сегодня (показывать на радаре)</span>
+            </label>
             <label class="inline-flex items-center gap-2 text-xs font-semibold text-rose-700 cursor-pointer col-span-2">
               <input type="checkbox" name="isModelCall" class="w-4 h-4 rounded accent-rose-500" />
               <span>🔥 Ищу модель / горящее окно</span>
@@ -796,6 +864,7 @@
         initials: 'АЗ',
         verified: true,
         isTop: true,
+        isFreeToday: true,
         isModelCall: true,
         modelOfferText: 'Ищу модель на трендовый нюд + укрепление гелем за 1100 ₽',
         isPaused: false,
@@ -834,6 +903,7 @@
         initials: 'ЭС',
         verified: true,
         isTop: true,
+        isFreeToday: false,
         isModelCall: false,
         isPaused: false,
         status: 'approved',
@@ -870,6 +940,7 @@
         initials: 'LB',
         verified: true,
         isTop: false,
+        isFreeToday: true,
         isModelCall: true,
         modelOfferText: 'Нужна модель на ламинирование ресниц + ботокс за 1000 ₽',
         isPaused: false,
@@ -907,6 +978,7 @@
         initials: 'ДМ',
         verified: true,
         isTop: true,
+        isFreeToday: false,
         isModelCall: false,
         isPaused: false,
         status: 'approved',
@@ -941,6 +1013,7 @@
         initials: 'КА',
         verified: true,
         isTop: false,
+        isFreeToday: true,
         isModelCall: true,
         modelOfferText: 'Ищу модель на голливудские локоны + нюд-макияж для рилс за 1500 ₽',
         isPaused: false,
@@ -977,6 +1050,7 @@
         initials: 'SL',
         verified: true,
         isTop: false,
+        isFreeToday: true,
         isModelCall: false,
         isPaused: false,
         status: 'approved',
@@ -1012,6 +1086,7 @@
         initials: 'РГ',
         verified: true,
         isTop: false,
+        isFreeToday: false,
         isModelCall: true,
         modelOfferText: 'Ищу модель на акварельные губы для обновления портфолио — 2500 ₽',
         isPaused: false,
@@ -1048,6 +1123,7 @@
         initials: 'ТХ',
         verified: true,
         isTop: false,
+        isFreeToday: true,
         isModelCall: false,
         isPaused: false,
         status: 'approved',
@@ -1082,6 +1158,7 @@
         initials: 'СВ',
         verified: true,
         isTop: false,
+        isFreeToday: false,
         isModelCall: false,
         isPaused: false,
         status: 'approved',
@@ -1116,6 +1193,7 @@
         initials: 'АБ',
         verified: true,
         isTop: false,
+        isFreeToday: true,
         isModelCall: true,
         modelOfferText: 'Ищу модель на наращивание на верхние формы — 1300 ₽',
         isPaused: false,
@@ -1151,6 +1229,7 @@
         initials: 'ЕС',
         verified: true,
         isTop: false,
+        isFreeToday: false,
         isModelCall: false,
         isPaused: false,
         status: 'approved',
@@ -1185,6 +1264,7 @@
         initials: 'МЯ',
         verified: true,
         isTop: false,
+        isFreeToday: true,
         isModelCall: true,
         modelOfferText: 'Ищу модель на долговременную укладку бровей — 900 ₽',
         isPaused: false,
@@ -1220,6 +1300,7 @@
         initials: 'ВЛ',
         verified: true,
         isTop: false,
+        isFreeToday: false,
         isModelCall: false,
         isPaused: false,
         status: 'approved',
@@ -1260,6 +1341,9 @@
       district: 'all',
       format: 'all',
       onlyModels: false,
+      radarModelsOnly: false,
+      radarSelectedMasterId: 'm1',
+      myTodayRadarActive: true,
       radarCollapsed: false,
       search: '',
       sort: 'popular',
@@ -1415,58 +1499,157 @@
       if (btnEl) btnEl.textContent = state.radarCollapsed ? 'Развернуть' : 'Свернуть';
     }
 
+    function toggleRadarModelsOnly() {
+      state.radarModelsOnly = !state.radarModelsOnly;
+      const btn = document.getElementById('radarModelsOnlyBtn');
+      if (btn) {
+        btn.className = state.radarModelsOnly
+          ? 'text-[10px] font-extrabold px-2 py-1 rounded-full bg-amber-500 text-white border border-amber-500 shadow-2xs transition'
+          : 'text-[10px] font-bold px-2 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80 hover:bg-amber-100 transition';
+      }
+      renderCatalog();
+    }
+
+    function selectRadarMaster(masterId) {
+      state.radarSelectedMasterId = masterId;
+      renderCatalog();
+    }
+
+    function openRadarSelectedMaster() {
+      if (state.radarSelectedMasterId) {
+        openMasterModal(state.radarSelectedMasterId);
+      }
+    }
+
+    function toggleMyTodayRadarStatus(specificMasterId) {
+      if (specificMasterId) {
+        const target = mastersData.find(m => m.id === specificMasterId) || state.myCabinetMasters.find(m => m.id === specificMasterId);
+        if (target) {
+          target.isFreeToday = !target.isFreeToday;
+          if (target.isFreeToday && !String(target.nextSlot || '').toLowerCase().includes('сегодня')) {
+            target.nextSlot = 'Сегодня, 18:00';
+          }
+          syncMasterWithSupabase(target);
+          renderCabinet();
+          renderCatalog();
+          showToast(
+            target.isFreeToday ? 'Вы вышли на Beauty-радар!' : 'Снято с радара',
+            target.isFreeToday ? 'Клиенты видят, что вы свободны сегодня' : 'Статус «Свободна сегодня» выключен',
+            target.isFreeToday ? '🟢' : '⏸️'
+          );
+        }
+        return;
+      }
+
+      state.myTodayRadarActive = !state.myTodayRadarActive;
+      const btn = document.getElementById('toggleTodayRadarStatusBtn');
+      const dot = document.getElementById('cabinetRadarPulseDot');
+      if (btn) {
+        btn.textContent = state.myTodayRadarActive ? '🟢 На радаре' : '⚪ Не на радаре';
+        btn.className = state.myTodayRadarActive
+          ? 'shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500 text-white shadow-xs active:scale-95 transition'
+          : 'shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-stone-100 text-stone-600 active:scale-95 transition';
+      }
+      if (dot) {
+        dot.className = state.myTodayRadarActive
+          ? 'w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]'
+          : 'w-2.5 h-2.5 rounded-full bg-stone-300';
+      }
+
+      const myOwnMasters = [
+        ...state.myCabinetMasters,
+        ...mastersData.filter(m => m.ownerTgId && currentUserId && String(m.ownerTgId) === String(currentUserId))
+      ];
+      myOwnMasters.forEach(m => {
+        m.isFreeToday = state.myTodayRadarActive;
+        if (m.isFreeToday && !String(m.nextSlot || '').toLowerCase().includes('сегодня')) {
+          m.nextSlot = 'Сегодня, 18:00';
+        }
+        syncMasterWithSupabase(m);
+      });
+
+      renderCabinet();
+      renderCatalog();
+      showToast(
+        state.myTodayRadarActive ? 'Вы на Beauty-радаре!' : 'Статус выключен',
+        state.myTodayRadarActive ? 'Клиенты видят ваше свободное окно на сегодня' : 'Вы скрыты с радара свободных сегодня',
+        state.myTodayRadarActive ? '🟢' : '⚪'
+      );
+    }
+
     function renderBeautyRadar(filteredMasters) {
       const dotsLayer = document.getElementById('beautyRadarDotsLayer');
       const zoneLabel = document.getElementById('beautyRadarZoneLabel');
       const countEl = document.getElementById('beautyRadarCount');
       const nearestNameEl = document.getElementById('beautyRadarNearestName');
       const nearestEtaEl = document.getElementById('beautyRadarNearestEta');
+      const previewPriceEl = document.getElementById('beautyRadarPreviewPrice');
+      const openPreviewBtn = document.getElementById('beautyRadarOpenPreviewBtn');
 
       if (zoneLabel) {
         zoneLabel.textContent = state.district === 'all' ? 'Все 7 районов Казани' : `${state.district} район`;
       }
 
-      const activeList = filteredMasters && filteredMasters.length > 0
-        ? filteredMasters
-        : mastersData.filter(m => !m.isPaused && m.status !== 'pending');
+      const baseList = filteredMasters || mastersData.filter(m => !m.isPaused && m.status !== 'pending');
+      // На радар попадают ТОЛЬКО те, кто может принять сегодня (статус «Свободна сегодня»)
+      const radarTodayList = baseList.filter(m => {
+        const canToday = m.isFreeToday === true || String(m.nextSlot || '').toLowerCase().includes('сегодня');
+        if (!canToday) return false;
+        if (state.radarModelsOnly && !m.isModelCall) return false;
+        return true;
+      });
 
       if (countEl) {
-        countEl.textContent = `Рядом: ${activeList.length} мастеров`;
+        countEl.textContent = `🟢 Сегодня: ${radarTodayList.length}`;
       }
 
-      if (activeList.length > 0) {
-        const ranked = activeList
+      if (radarTodayList.length > 0) {
+        const ranked = radarTodayList
           .map(m => ({ master: m, eta: calculateBeautyTravelETA(m.district, state.district) }))
           .sort((a, b) => a.eta.minutes - b.eta.minutes);
-        const best = ranked[0];
-        if (nearestNameEl) nearestNameEl.textContent = `${best.master.name} • ${best.master.district}`;
-        if (nearestEtaEl) nearestEtaEl.textContent = `${best.master.nextSlot || 'Окно сегодня'} (${best.eta.text})`;
+
+        const selectedEntry = ranked.find(item => item.master.id === state.radarSelectedMasterId) || ranked[0];
+        state.radarSelectedMasterId = selectedEntry.master.id;
+
+        if (nearestNameEl) nearestNameEl.textContent = `${selectedEntry.master.name} • ${selectedEntry.master.district}`;
+        if (nearestEtaEl) nearestEtaEl.textContent = `${selectedEntry.master.nextSlot || 'Окно сегодня'} • ${selectedEntry.eta.text}`;
+        if (previewPriceEl) previewPriceEl.textContent = `от ${selectedEntry.master.priceFrom} ₽`;
+        if (openPreviewBtn) openPreviewBtn.classList.remove('hidden');
       } else {
-        if (nearestNameEl) nearestNameEl.textContent = 'Нет мастеров по фильтру';
-        if (nearestEtaEl) nearestEtaEl.textContent = 'Попробуйте выбрать другой район';
+        state.radarSelectedMasterId = null;
+        if (nearestNameEl) nearestNameEl.textContent = 'На сегодня окошек не найдено';
+        if (nearestEtaEl) nearestEtaEl.textContent = 'Сбросьте фильтр или выберите другой район';
+        if (previewPriceEl) previewPriceEl.textContent = '';
+        if (openPreviewBtn) openPreviewBtn.classList.add('hidden');
       }
 
       if (!dotsLayer) return;
-      dotsLayer.innerHTML = activeList.slice(0, 13).map((m, idx) => {
+      dotsLayer.innerHTML = radarTodayList.slice(0, 13).map((m, idx) => {
         const dInfo = KAZAN_DISTRICTS_MAP[m.district];
         const angle = (idx * 137.5) * (Math.PI / 180);
-        const jitterX = Math.cos(angle) * (4 + (idx % 3) * 3);
-        const jitterY = Math.sin(angle) * (4 + (idx % 3) * 3);
+        const jitterX = Math.cos(angle) * (5 + (idx % 3) * 3.5);
+        const jitterY = Math.sin(angle) * (5 + (idx % 3) * 3.5);
         const rawX = (dInfo ? dInfo.coords.x : 50) + jitterX;
         const rawY = (dInfo ? dInfo.coords.y : 50) + jitterY;
-        const clampedX = Math.max(14, Math.min(86, Math.round(rawX)));
-        const clampedY = Math.max(14, Math.min(86, Math.round(rawY)));
+        const clampedX = Math.max(15, Math.min(85, Math.round(rawX)));
+        const clampedY = Math.max(15, Math.min(85, Math.round(rawY)));
+        const isSelected = m.id === state.radarSelectedMasterId;
 
         return `
           <button
             type="button"
-            onclick="openMasterModal('${m.id}')"
-            title="${m.name} (${m.district})"
+            onclick="selectRadarMaster('${m.id}')"
+            ondblclick="openMasterModal('${m.id}')"
+            title="${m.name} (${m.district}) • ${m.nextSlot}"
             style="left: ${clampedX}%; top: ${clampedY}%;"
-            class="group absolute -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 flex items-center justify-center cursor-pointer focus:outline-none"
+            class="group absolute -translate-x-1/2 -translate-y-1/2 w-4 h-4 flex items-center justify-center cursor-pointer focus:outline-none ${isSelected ? 'z-30 scale-125' : 'z-20'}"
           >
             <span class="beauty-radar-ping absolute inset-0 rounded-full ${m.isModelCall ? 'bg-amber-400' : 'bg-rose-400'}"></span>
-            <span class="relative w-2.5 h-2.5 rounded-full border border-white ${m.isModelCall ? 'bg-amber-500 shadow-[0_0_8px_#f59e0b]' : 'bg-rose-500 shadow-[0_0_8px_#f43f5e]'} group-hover:scale-150 transition"></span>
+            <span class="relative ${isSelected ? 'w-3.5 h-3.5 ring-2 ring-stone-900/30' : 'w-2.5 h-2.5'} rounded-full border-2 border-white ${
+              m.isModelCall
+                ? 'bg-amber-500 shadow-[0_0_10px_#f59e0b]'
+                : 'bg-rose-500 shadow-[0_0_10px_#f43f5e]'
+            } group-hover:scale-125 transition"></span>
           </button>
         `;
       }).join('');
@@ -1828,8 +2011,8 @@
           </div>
 
           <div class="flex items-center justify-between pt-0.5 gap-2">
-            <div class="flex items-center gap-1.5 text-[11px] font-semibold text-rose-600 bg-rose-50 border border-rose-100 px-2.5 py-1 rounded-xl truncate">
-              <span>🗓️</span>
+            <div class="flex items-center gap-1.5 text-[11px] font-semibold ${m.isFreeToday ? 'text-emerald-700 bg-emerald-50 border-emerald-200/80' : 'text-rose-600 bg-rose-50 border-rose-100'} border px-2.5 py-1 rounded-xl truncate">
+              <span>${m.isFreeToday ? '🟢' : '🗓️'}</span>
               <span class="truncate">${m.nextSlot} • ${eta.text}</span>
             </div>
             <div class="text-xs font-extrabold text-stone-900 shrink-0">
@@ -2042,12 +2225,17 @@
                 `}
               ` : `
                 <button type="button" onclick="openMasterModal('${m.id}')" class="flex-1 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
-                  Открыть карточку
+                  Карточка
                 </button>
-                <button type="button" onclick="toggleCabinetPause('${m.id}')" class="px-3 py-2 rounded-xl ${
+                <button type="button" onclick="toggleMyTodayRadarStatus('${m.id}')" class="px-2.5 py-2 rounded-xl ${
+                  m.isFreeToday ? 'bg-emerald-500 text-white' : 'bg-stone-100 text-stone-600'
+                } text-xs font-bold transition">
+                  ${m.isFreeToday ? '🟢 На радаре' : '⚪ На радар'}
+                </button>
+                <button type="button" onclick="toggleCabinetPause('${m.id}')" class="px-2.5 py-2 rounded-xl ${
                   m.isPaused ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
                 } text-xs font-bold transition">
-                  ${m.isPaused ? '▶️ Включить' : '⏸️ Пауза'}
+                  ${m.isPaused ? '▶️' : '⏸️'}
                 </button>
               `}
             </div>
@@ -2193,6 +2381,7 @@
       form.priceFrom.value = m.priceFrom || 1000;
       form.verified.checked = Boolean(m.verified);
       form.isTop.checked = Boolean(m.isTop);
+      form.isFreeToday.checked = Boolean(m.isFreeToday);
       form.isModelCall.checked = Boolean(m.isModelCall);
       form.address.value = m.address || '';
       form.bio.value = m.bio || '';
@@ -2221,6 +2410,7 @@
       m.priceFrom = Number(form.priceFrom.value) || m.priceFrom;
       m.verified = form.verified.checked;
       m.isTop = form.isTop.checked;
+      m.isFreeToday = form.isFreeToday.checked;
       m.isModelCall = form.isModelCall.checked;
       m.address = form.address.value.trim();
       m.bio = form.bio.value.trim();
@@ -2633,8 +2823,7 @@
           .slice(0, 2)
           .map(w => w[0].toUpperCase())
           .join('') || 'МК';
-
-        const minPrice = Math.min(...services.map(s => s.price));
+        const isFreeToday = form.isFreeToday ? form.isFreeToday.checked : true;
         const newMaster = {
           id: 'm_' + Date.now(),
           ownerTgId: currentUserId ? String(currentUserId) : 'guest',
@@ -2648,12 +2837,13 @@
           reviewsCount: 1,
           experience: form.experience.value.trim() || 'Опытный мастер',
           priceFrom: minPrice,
-          nextSlot: 'Завтра, 12:00',
+          nextSlot: isFreeToday ? 'Сегодня, 18:00' : 'Завтра, 12:00',
           tgHandle: currentTgUser?.username ? `@${currentTgUser.username}` : '',
           avatarBg: 'from-rose-400 to-pink-600',
           initials,
           verified: false,
           isTop: false,
+          isFreeToday,
           isModelCall: form.isModelCall.checked,
           modelOfferText: form.isModelCall.checked ? `Ищу модель: ${services[0].name} за ${minPrice} ₽` : '',
           isPaused: false,
