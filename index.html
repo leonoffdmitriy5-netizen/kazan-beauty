@@ -1306,60 +1306,9 @@
       onlyModels: false,
       search: '',
       sort: 'popular',
-      favorites: new Set(['m1', 'm4']),
-      bookings: [
-        {
-          id: 'b_demo_1',
-          masterId: 'm2',
-          masterName: 'Лейсан Хакимова',
-          masterCategory: 'Брови и ресницы',
-          serviceName: 'Архитектура бровей + окрашивание (краска/хна)',
-          price: 1200,
-          slot: 'Пт, 14:00',
-          address: 'ул. Чистопольская, 71А',
-          status: 'Подтверждено'
-        }
-      ],
-      myCabinetMasters: [
-        {
-          id: 'm_pending_demo',
-          name: 'Ясмина Галеева',
-          title: 'Мастер маникюра и японского ухода',
-          category: 'Ногтевой сервис',
-          district: 'Ново-Савиновский',
-          address: 'ул. Ямашева, 45 (Парк Хаус)',
-          format: 'В студии',
-          rating: 5.0,
-          reviewsCount: 1,
-          experience: '3 года опыта',
-          priceFrom: 1400,
-          nextSlot: 'Завтра, 12:00',
-          tgHandle: '@yasmina_nails_kzn',
-          avatarBg: 'from-pink-500 to-rose-600',
-          initials: 'ЯГ',
-          verified: false,
-          isTop: false,
-          isModelCall: true,
-          modelOfferText: 'Ищу модель на японский маникюр за 1100 ₽',
-          activeUntil: '31.12.2026',
-          isPaused: false,
-          status: 'pending',
-          bio: 'Новая заявка мастера. Делаю аккуратный комби-маникюр и японский глянец P.Shine. Стерилизация в сухожаре ГП-10.',
-          portfolio: [
-            { title: 'Японский маникюр P.Shine', gradient: 'from-rose-200 via-pink-100 to-amber-100', tag: 'Уход' },
-            { title: 'Нюдовое укрепление гелем', gradient: 'from-amber-100 via-stone-100 to-rose-100', tag: 'Гель' },
-            { title: 'Нежный френч', gradient: 'from-pink-100 via-rose-100 to-purple-100', tag: 'Френч' }
-          ],
-          services: [
-            { id: 's_p1', name: 'Комби-маникюр + укрепление гелем', duration: 90, price: 1700 },
-            { id: 's_p2', name: 'Японский эко-маникюр (модель)', duration: 60, price: 1400 }
-          ],
-          slots: ['Завтра, 12:00', 'Завтра, 15:30'],
-          reviews: [
-            { author: 'Система модерации', date: 'Только что', rating: 5, text: 'Заявка ожидает проверки администратором.' }
-          ]
-        }
-      ],
+      favorites: new Set(),
+      bookings: [],
+      myCabinetMasters: [],
       wizardUploadedPhotos: [],
       hasAdminRights: detectAdminAccess(),
       isAdminMode: detectAdminAccess(),
@@ -1374,446 +1323,467 @@
     // =========================================================================
     // СОХРАНЕНИЕ И ЗАГРУЗКА ДАННЫХ (SUPABASE + LOCALSTORAGE FALLBACK)
     // =========================================================================
-    async function persistStateToStorage() {
+    function saveStateToLocal() {
       try {
         localStorage.setItem(STORAGE_KEYS.MASTERS, JSON.stringify(mastersData));
         localStorage.setItem(STORAGE_KEYS.PENDING, JSON.stringify(state.myCabinetMasters));
         localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(state.bookings));
         localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(Array.from(state.favorites)));
-      } catch (_) {}
+      } catch (e) {
+        console.warn('LocalStorage save warning:', e);
+      }
     }
 
     async function loadInitialStateFromStorage() {
-      // 1. Загружаем локальное состояние, если пользователь уже вносил изменения
       try {
         const savedMasters = localStorage.getItem(STORAGE_KEYS.MASTERS);
+        if (savedMasters) {
+          const parsed = JSON.parse(savedMasters);
+          if (Array.isArray(parsed) && parsed.length > 0) mastersData = parsed;
+        }
         const savedPending = localStorage.getItem(STORAGE_KEYS.PENDING);
+        if (savedPending) {
+          const parsedPending = JSON.parse(savedPending);
+          if (Array.isArray(parsedPending)) state.myCabinetMasters = parsedPending;
+        }
         const savedBookings = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
+        if (savedBookings) {
+          const parsedBookings = JSON.parse(savedBookings);
+          if (Array.isArray(parsedBookings)) state.bookings = parsedBookings;
+        }
         const savedFavs = localStorage.getItem(STORAGE_KEYS.FAVORITES);
+        if (savedFavs) {
+          const parsedFavs = JSON.parse(savedFavs);
+          if (Array.isArray(parsedFavs)) state.favorites = new Set(parsedFavs);
+        }
+      } catch (e) {
+        console.warn('LocalStorage load warning:', e);
+      }
 
-        if (savedMasters) mastersData = JSON.parse(savedMasters);
-        if (savedPending) state.myCabinetMasters = JSON.parse(savedPending);
-        if (savedBookings) state.bookings = JSON.parse(savedBookings);
-        if (savedFavs) state.favorites = new Set(JSON.parse(savedFavs));
-      } catch (_) {}
-
-      // 2. Если подключен Supabase — подтягиваем актуальные анкеты из облачной БД
       if (supabaseClient) {
         try {
-          const { data: remoteMasters, error } = await supabaseClient
-            .from('masters')
-            .select('*')
-            .order('created_at', { ascending: false });
-
-          if (!error && Array.isArray(remoteMasters) && remoteMasters.length > 0) {
-            mastersData = remoteMasters
-              .filter(row => row.status === 'approved')
-              .map(row => ({ ...row.payload, id: row.id, status: row.status }));
-
-            state.myCabinetMasters = remoteMasters
-              .filter(row => row.status === 'pending' || (currentUserId && String(row.owner_tg_id) === String(currentUserId)))
-              .map(row => ({ ...row.payload, id: row.id, status: row.status }));
+          const { data: dbMasters, error } = await supabaseClient.from('masters').select('*');
+          if (!error && Array.isArray(dbMasters) && dbMasters.length > 0) {
+            const approved = [];
+            const pending = [];
+            dbMasters.forEach(row => {
+              const item = { ...row.payload, id: row.id, status: row.status };
+              if (row.status === 'approved') approved.push(item);
+              else if (!currentUserId || String(row.owner_tg_id) === String(currentUserId) || state.hasAdminRights) {
+                pending.push(item);
+              }
+            });
+            if (approved.length > 0) mastersData = approved;
+            if (pending.length > 0) state.myCabinetMasters = pending;
           }
         } catch (err) {
-          console.warn('Supabase sync fallback to local data:', err);
+          console.warn('Supabase sync fallback to local:', err);
         }
       }
     }
 
-    async function syncMasterWithSupabase(masterObj) {
-      await persistStateToStorage();
+    async function syncMasterWithSupabase(master) {
+      saveStateToLocal();
       if (!supabaseClient) return;
       try {
         await supabaseClient.from('masters').upsert({
-          id: masterObj.id,
-          owner_tg_id: currentUserId ? String(currentUserId) : 'demo',
-          status: masterObj.status || 'pending',
-          payload: masterObj
+          id: master.id,
+          owner_tg_id: currentUserId ? String(currentUserId) : 'guest',
+          status: master.status || 'pending',
+          payload: master
         });
       } catch (err) {
-        console.warn('Supabase upsert master error:', err);
+        console.warn('Supabase master upsert warning:', err);
       }
     }
 
     async function deleteMasterFromSupabase(masterId) {
-      await persistStateToStorage();
+      saveStateToLocal();
       if (!supabaseClient) return;
       try {
         await supabaseClient.from('masters').delete().eq('id', masterId);
       } catch (err) {
-        console.warn('Supabase delete master error:', err);
+        console.warn('Supabase master delete warning:', err);
       }
     }
 
-    async function syncBookingWithSupabase(bookingObj) {
-      await persistStateToStorage();
+    async function syncBookingWithSupabase(booking) {
+      saveStateToLocal();
       if (!supabaseClient) return;
       try {
         await supabaseClient.from('bookings').upsert({
-          id: bookingObj.id,
-          master_id: bookingObj.masterId,
-          client_tg_id: currentUserId ? String(currentUserId) : 'demo',
+          id: booking.id,
+          master_id: booking.masterId,
+          client_tg_id: currentUserId ? String(currentUserId) : 'guest',
           client_username: currentTgUser?.username || '',
-          status: bookingObj.status,
-          payload: bookingObj
+          status: booking.status,
+          payload: booking
         });
       } catch (err) {
-        console.warn('Supabase upsert booking error:', err);
+        console.warn('Supabase booking upsert warning:', err);
       }
     }
 
-    function triggerHaptic(type = 'selection') {
-      try {
-        const hf = tgApp?.HapticFeedback;
-        if (!hf) return;
-        if (type === 'success' || type === 'warning' || type === 'error') {
-          hf.notificationOccurred(type);
-        } else if (type === 'impact') {
-          hf.impactOccurred('light');
-        } else {
-          hf.selectionChanged();
-        }
-      } catch (_) {}
-    }
-
+    // =========================================================================
+    // ИНИЦИАЛИЗАЦИЯ TELEGRAM WEBAPP И НАВИГАЦИИ
+    // =========================================================================
     function applyTelegramThemeAndChrome() {
-      if (!tgApp) return;
-      try {
-        tgApp.ready();
-        tgApp.expand();
-      } catch (_) {}
-
-      const root = document.documentElement;
-      const tp = tgApp.themeParams || {};
-      if (tp.bg_color) root.style.setProperty('--tg-bg-color', tp.bg_color);
-      if (tp.secondary_bg_color) root.style.setProperty('--tg-secondary-bg', tp.secondary_bg_color);
-      if (tp.text_color) root.style.setProperty('--tg-text-color', tp.text_color);
-
-      try {
-        if (tgApp.setHeaderColor) {
-          tgApp.setHeaderColor(tgApp.colorScheme === 'dark' ? '#0f172a' : '#ffffff');
-        }
-        if (tgApp.setBackgroundColor && tp.bg_color) {
-          tgApp.setBackgroundColor(tp.bg_color);
-        }
-      } catch (_) {}
-
-      if (isRealTelegramClient) {
+      if (isRealTelegramClient && tgApp) {
         document.body.classList.add('is-tg-client');
-        const closeBtn = document.getElementById('tmaCloseBtn');
-        if (closeBtn) closeBtn.classList.add('hidden');
+        try {
+          tgApp.ready();
+          tgApp.expand();
+        } catch (e) {}
       }
 
-      if (tgApp.BackButton) {
-        tgApp.BackButton.onClick(() => {
-          if (!document.getElementById('editMasterBackdrop').classList.contains('hidden')) {
-            closeEditMasterModal();
-            syncTelegramBackButton();
-            return;
+      const closeBtn = document.getElementById('tmaCloseBtn');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+          if (tgApp && typeof tgApp.close === 'function' && isRealTelegramClient) {
+            tgApp.close();
+          } else {
+            showToast('Закрытие окна', 'Внутри Telegram эта кнопка сворачивает Mini App', 'ℹ️');
           }
-          if (!document.getElementById('becomeMasterBackdrop').classList.contains('hidden')) {
-            document.getElementById('becomeMasterBackdrop').classList.add('hidden');
-            syncTelegramBackButton();
-            return;
+        });
+      }
+
+      const becomeBtn = document.getElementById('openBecomeMasterBtn');
+      if (becomeBtn) {
+        becomeBtn.addEventListener('click', () => openBecomeMasterModal());
+      }
+
+      const closeMasterModalBtn = document.getElementById('closeMasterModalBtn');
+      if (closeMasterModalBtn) {
+        closeMasterModalBtn.addEventListener('click', () => closeMasterModal());
+      }
+
+      const closeBecomeBtn = document.getElementById('closeBecomeMasterBtn');
+      if (closeBecomeBtn) {
+        closeBecomeBtn.addEventListener('click', () => {
+          document.getElementById('becomeMasterBackdrop').classList.add('hidden');
+          syncTelegramBackButton();
+        });
+      }
+
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-tab');
+          if (tab) switchTab(tab);
+        });
+      });
+
+      const districtSelect = document.getElementById('districtSelect');
+      if (districtSelect) {
+        districtSelect.addEventListener('change', (e) => {
+          state.district = e.target.value;
+          renderCatalog();
+        });
+      }
+
+      const formatSelect = document.getElementById('formatSelect');
+      if (formatSelect) {
+        formatSelect.addEventListener('change', (e) => {
+          state.format = e.target.value;
+          renderCatalog();
+        });
+      }
+
+      const sortSelect = document.getElementById('sortSelect');
+      if (sortSelect) {
+        sortSelect.addEventListener('change', (e) => {
+          state.sort = e.target.value;
+          renderCatalog();
+        });
+      }
+
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          state.search = e.target.value;
+          if (clearSearchBtn) {
+            clearSearchBtn.classList.toggle('hidden', !state.search.trim());
           }
-          if (!document.getElementById('masterModalBackdrop').classList.contains('hidden')) {
-            closeMasterModal();
-            syncTelegramBackButton();
-          }
+          renderCatalog();
+        });
+      }
+
+      if (clearSearchBtn && searchInput) {
+        clearSearchBtn.addEventListener('click', () => {
+          searchInput.value = '';
+          state.search = '';
+          clearSearchBtn.classList.add('hidden');
+          renderCatalog();
+        });
+      }
+
+      const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+      if (resetFiltersBtn) {
+        resetFiltersBtn.addEventListener('click', () => {
+          state.category = 'all';
+          state.subservice = '';
+          state.district = 'all';
+          state.format = 'all';
+          state.onlyModels = false;
+          state.search = '';
+          if (searchInput) searchInput.value = '';
+          if (clearSearchBtn) clearSearchBtn.classList.add('hidden');
+          if (districtSelect) districtSelect.value = 'all';
+          if (formatSelect) formatSelect.value = 'all';
+          updateHotModelsButtonUI();
+          renderCategories();
+          renderCatalog();
         });
       }
     }
 
     function syncTelegramBackButton() {
-      const bb = tgApp?.BackButton;
-      if (!bb) return;
-      const hasOpenModal =
+      if (!tgApp || !tgApp.BackButton || !isRealTelegramClient) return;
+      const anyModalOpen =
         !document.getElementById('masterModalBackdrop').classList.contains('hidden') ||
         !document.getElementById('becomeMasterBackdrop').classList.contains('hidden') ||
         !document.getElementById('editMasterBackdrop').classList.contains('hidden');
 
-      try {
-        if (hasOpenModal) {
-          bb.show();
-        } else {
-          bb.hide();
-        }
-      } catch (_) {}
+      if (anyModalOpen || state.activeTab !== 'catalog') {
+        tgApp.BackButton.show();
+      } else {
+        tgApp.BackButton.hide();
+      }
     }
 
-    // =========================================================================
-    // УТИЛИТЫ И УВЕДОМЛЕНИЯ
-    // =========================================================================
-    let toastTimer = null;
     function showToast(title, text, icon = '✓') {
       const toast = document.getElementById('tgToast');
+      if (!toast) return;
       document.getElementById('tgToastTitle').textContent = title;
       document.getElementById('tgToastText').textContent = text;
       document.getElementById('tgToastIcon').textContent = icon;
-
       toast.classList.remove('opacity-0', '-translate-y-3');
       toast.classList.add('opacity-100', 'translate-y-0');
-
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0', '-translate-y-3');
+      clearTimeout(window.__tgToastTimer);
+      window.__tgToastTimer = setTimeout(() => {
         toast.classList.remove('opacity-100', 'translate-y-0');
-      }, 3000);
+        toast.classList.add('opacity-0', '-translate-y-3');
+      }, 2800);
     }
 
-    function formatPrice(num) {
-      return Number(num).toLocaleString('ru-RU') + ' ₽';
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      const views = {
+        catalog: document.getElementById('viewCatalog'),
+        favorites: document.getElementById('viewFavorites'),
+        bookings: document.getElementById('viewBookings'),
+        cabinet: document.getElementById('viewCabinet')
+      };
+
+      Object.entries(views).forEach(([key, el]) => {
+        if (el) el.classList.toggle('hidden', key !== tabName);
+      });
+
+      const headerControls = document.getElementById('catalogHeaderControls');
+      if (headerControls) {
+        headerControls.classList.toggle('hidden', tabName !== 'catalog');
+      }
+
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-tab') === tabName;
+        btn.classList.toggle('text-rose-500', isCurrent);
+        btn.classList.toggle('font-semibold', isCurrent);
+        btn.classList.toggle('text-slate-400', !isCurrent);
+        btn.classList.toggle('font-medium', !isCurrent);
+      });
+
+      if (tabName === 'catalog') renderCatalog();
+      if (tabName === 'favorites') renderFavorites();
+      if (tabName === 'bookings') renderBookings();
+      if (tabName === 'cabinet') {
+        renderCabinet();
+        renderAdminPanel();
+      }
+
+      syncTelegramBackButton();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function formatDuration(mins) {
-      const m = Number(mins) || 60;
-      if (m < 60) return `${m} мин`;
-      const h = Math.floor(m / 60);
-      const rem = m % 60;
-      return rem > 0 ? `${h} ч ${rem} мин (${m} мин)` : `${h} ч (${m} мин)`;
-    }
+    function updateBadges() {
+      const favCount = state.favorites.size;
+      const navFavDot = document.getElementById('navFavDot');
+      if (navFavDot) {
+        navFavDot.textContent = favCount;
+        navFavDot.classList.toggle('hidden', favCount === 0);
+      }
 
-    function getCategoryCount(catId) {
-      if (catId === 'all') return mastersData.length;
-      return mastersData.filter(m => m.category === catId).length;
+      const bookCount = state.bookings.length;
+      const navBookDot = document.getElementById('navBookDot');
+      if (navBookDot) {
+        navBookDot.textContent = bookCount;
+        navBookDot.classList.toggle('hidden', bookCount === 0);
+      }
+
+      const cabCount = state.myCabinetMasters.length;
+      const navCabDot = document.getElementById('navCabDot');
+      if (navCabDot) {
+        navCabDot.textContent = cabCount;
+        navCabDot.classList.toggle('hidden', cabCount === 0);
+      }
     }
 
     // =========================================================================
-    // РЕНДЕР ФИЛЬТРОВ КАТЕГОРИЙ И ПОДУСЛУГ
+    // КАТЕГОРИИ, ПОДУСЛУГИ И КАТАЛОГ МАСТЕРОВ
     // =========================================================================
     function renderCategories() {
       const container = document.getElementById('categoryChips');
+      const subContainer = document.getElementById('subserviceChips');
+      if (!container) return;
+
       container.innerHTML = CATEGORIES.map(cat => {
-        const isActive = state.category === cat.id;
-        const count = getCategoryCount(cat.id);
+        const active = state.category === cat.id;
         return `
           <button
             type="button"
-            onclick="setCategory('${cat.id}')"
+            onclick="selectCategory('${cat.id}')"
             class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition active:scale-95 ${
-              isActive
-                ? 'bg-slate-900 text-white shadow-sm'
+              active
+                ? 'bg-slate-900 text-white shadow-xs'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
             }"
           >
             <span>${cat.icon}</span>
             <span>${cat.label}</span>
-            <span class="text-[10px] px-1.5 py-0.2 rounded-full ${
-              isActive ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-500'
-            }">${count}</span>
           </button>
         `;
       }).join('');
 
-      renderSubservices();
-    }
-
-    function renderSubservices() {
-      const subContainer = document.getElementById('subserviceChips');
-      const currentCatObj = CATEGORIES.find(c => c.id === state.category);
-      if (!currentCatObj || !currentCatObj.subservices?.length) {
+      const activeCatObj = CATEGORIES.find(c => c.id === state.category);
+      if (subContainer && activeCatObj && activeCatObj.subservices?.length) {
+        subContainer.classList.remove('hidden');
+        subContainer.innerHTML = activeCatObj.subservices.map(sub => {
+          const isSubActive = state.subservice === sub;
+          return `
+            <button
+              type="button"
+              onclick="toggleSubservice('${sub.replace(/'/g, "\\'")}')"
+              class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium border transition ${
+                isSubActive
+                  ? 'bg-rose-500 text-white border-rose-500'
+                  : 'bg-white text-slate-600 border-slate-200 hover:border-rose-300'
+              }"
+            >
+              ${sub}
+            </button>
+          `;
+        }).join('');
+      } else if (subContainer) {
         subContainer.classList.add('hidden');
-        return;
       }
-
-      subContainer.classList.remove('hidden');
-      subContainer.innerHTML = currentCatObj.subservices.map(sub => {
-        const isSelected = state.subservice === sub;
-        return `
-          <button
-            type="button"
-            onclick="toggleSubservice('${sub}')"
-            class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium border transition ${
-              isSelected
-                ? 'bg-rose-500 text-white border-rose-500 shadow-xs'
-                : 'bg-white text-slate-600 border-slate-200/90 hover:border-rose-300'
-            }"
-          >
-            ${sub}
-          </button>
-        `;
-      }).join('');
     }
 
-    function setCategory(catId) {
-      triggerHaptic('selection');
+    function selectCategory(catId) {
       state.category = catId;
       state.subservice = '';
       renderCategories();
       renderCatalog();
     }
 
-    function toggleSubservice(subName) {
-      triggerHaptic('selection');
-      state.subservice = state.subservice === subName ? '' : subName;
-      renderSubservices();
+    function toggleSubservice(sub) {
+      state.subservice = state.subservice === sub ? '' : sub;
+      renderCategories();
       renderCatalog();
     }
 
-    function toggleHotModelsFilter() {
-      triggerHaptic('impact');
-      state.onlyModels = !state.onlyModels;
+    function updateHotModelsButtonUI() {
       const btn = document.getElementById('hotModelsFilterBtn');
+      if (!btn) return;
       if (state.onlyModels) {
-        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500 text-white shadow-xs transition active:scale-95';
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500 text-white border border-amber-500 shadow-xs transition active:scale-95';
       } else {
         btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/80 hover:bg-amber-100 transition active:scale-95';
       }
+    }
+
+    function toggleHotModelsFilter() {
+      state.onlyModels = !state.onlyModels;
+      updateHotModelsButtonUI();
       renderCatalog();
     }
 
-    // =========================================================================
-    // ФИЛЬТРАЦИЯ И РЕНДЕР КАРТОЧЕК МАСТЕРОВ
-    // =========================================================================
-    function getFilteredMasters() {
-      const query = state.search.trim().toLowerCase();
-
-      let list = mastersData.filter(m => {
-        if (m.isPaused) return false;
-        if (state.onlyModels && !m.isModelCall) return false;
-        if (state.category !== 'all' && m.category !== state.category) return false;
-        if (state.district !== 'all' && m.district !== state.district) return false;
-        if (state.format !== 'all' && m.format !== state.format) return false;
-
-        // Фильтр по быстрому тегу-подуслуге
-        if (state.subservice) {
-          const sub = state.subservice.toLowerCase();
-          if (sub === 'свободно сегодня') {
-            if (!m.nextSlot.toLowerCase().includes('сегодня')) return false;
-          } else if (sub === 'топ-рейтинг') {
-            if (m.rating < 4.97) return false;
-          } else if (sub === 'выезд на дом') {
-            if (!m.format.toLowerCase().includes('выезд')) return false;
-          } else if (sub === 'комбо-услуги') {
-            const hasCombo = m.services.some(s => s.name.toLowerCase().includes('комплекс') || s.name.toLowerCase().includes('комбо') || s.name.toLowerCase().includes('образ'));
-            if (!hasCombo) return false;
-          } else {
-            const matchSub =
-              m.services.some(s => s.name.toLowerCase().includes(sub)) ||
-              m.portfolio.some(p => p.tag.toLowerCase().includes(sub) || p.title.toLowerCase().includes(sub)) ||
-              m.bio.toLowerCase().includes(sub);
-            if (!matchSub) return false;
-          }
-        }
-
-        if (query) {
-          const inName = m.name.toLowerCase().includes(query);
-          const inTitle = m.title.toLowerCase().includes(query);
-          const inCat = m.category.toLowerCase().includes(query);
-          const inDistrict = m.district.toLowerCase().includes(query);
-          const inAddress = m.address.toLowerCase().includes(query);
-          const inServices = m.services.some(s => s.name.toLowerCase().includes(query));
-          if (!inName && !inTitle && !inCat && !inDistrict && !inAddress && !inServices) return false;
-        }
-        return true;
-      });
-
-      if (state.sort === 'price_asc') {
-        list.sort((a, b) => a.priceFrom - b.priceFrom);
-      } else if (state.sort === 'reviews') {
-        list.sort((a, b) => b.reviewsCount - a.reviewsCount);
+    function toggleFavorite(masterId, event) {
+      if (event) event.stopPropagation();
+      if (state.favorites.has(masterId)) {
+        state.favorites.delete(masterId);
+        showToast('Удалено из избранного', 'Мастер убран из вашего списка', '🤍');
       } else {
-        list.sort((a, b) => (Number(Boolean(b.isTop)) - Number(Boolean(a.isTop))) || (b.rating - a.rating));
+        state.favorites.add(masterId);
+        showToast('Добавлено в избранное', 'Мастер сохранён в закладках', '❤️');
       }
-
-      return list;
+      saveStateToLocal();
+      updateBadges();
+      renderCatalog();
+      if (state.activeTab === 'favorites') renderFavorites();
+      if (state.selectedMasterId === masterId) renderMasterModalContent();
     }
 
-    function createMasterCardHTML(master) {
-      const isFav = state.favorites.has(master.id);
-      const formatColors = {
-        'В студии': 'bg-sky-50 text-sky-700 border-sky-200/70',
-        'Выезд к клиенту': 'bg-amber-50 text-amber-700 border-amber-200/70',
-        'На дому': 'bg-purple-50 text-purple-700 border-purple-200/70'
-      };
-      const badgeClass = formatColors[master.format] || 'bg-slate-100 text-slate-700';
-
+    function buildMasterCardHTML(m) {
+      const isFav = state.favorites.has(m.id);
+      const topServices = (m.services || []).slice(0, 2);
       return `
-        <article onclick="openMasterModal('${master.id}')" class="bg-white rounded-2xl p-3.5 border ${
-          master.isTop ? 'border-amber-300/90 ring-1 ring-amber-200/50' : 'border-slate-100'
-        } shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:border-rose-200 active:scale-[0.99] transition cursor-pointer">
-          ${(master.isTop || master.isModelCall) ? `
-            <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
-              ${master.isTop ? `<span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">👑 ТОП • Выбор редакции</span>` : ''}
-              ${master.isModelCall ? `<span class="text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200/70 px-2 py-0.5 rounded-md truncate max-w-full">🔥 ${master.modelOfferText || 'Ищу модель / Горящее окно'}</span>` : ''}
+        <article
+          onclick="openMasterModal('${m.id}')"
+          class="bg-white rounded-2xl p-3.5 border ${m.isTop ? 'border-amber-300/90 shadow-sm' : 'border-slate-100 shadow-2xs'} space-y-3 cursor-pointer active:scale-[0.995] transition"
+        >
+          ${m.isModelCall ? `
+            <div class="bg-gradient-to-r from-amber-50 to-rose-50 border border-amber-200/80 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-amber-900 truncate">🔥 ${m.modelOfferText || 'Ищу модель • Спеццена на ближайшее окно'}</span>
+              <span class="text-[10px] font-extrabold text-rose-600 shrink-0">Модель</span>
             </div>
           ` : ''}
-          <!-- Верхняя часть карточки: аватар, имя, рейтинг, избранное -->
+
           <div class="flex items-start gap-3">
-            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${master.avatarBg} text-white font-bold text-base flex items-center justify-center shrink-0 shadow-sm relative">
-              ${master.initials}
-              ${master.verified ? `
-                <span title="Профиль проверен" class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white flex items-center justify-center shadow-sm">
-                  <span class="w-4 h-4 rounded-full bg-sky-500 text-white text-[10px] flex items-center justify-center">✓</span>
-                </span>
-              ` : ''}
+            <div class="w-13 h-13 rounded-2xl bg-gradient-to-br ${m.avatarBg || 'from-rose-400 to-pink-600'} text-white font-bold text-base flex items-center justify-center shrink-0 shadow-xs">
+              ${m.initials || 'КБ'}
             </div>
 
             <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-sm font-bold text-slate-900 truncate">${master.name}</h3>
-                <button
-                  type="button"
-                  onclick="event.stopPropagation(); toggleFavorite('${master.id}')"
-                  aria-label="Добавить в избранное"
-                  class="w-8 h-8 -mr-1.5 -mt-1 rounded-full flex items-center justify-center hover:bg-rose-50 transition shrink-0"
-                >
-                  <span class="text-base">${isFav ? '❤️' : '🤍'}</span>
-                </button>
+              <div class="flex items-center gap-1.5">
+                <h3 class="text-sm font-bold text-slate-900 truncate">${m.name}</h3>
+                ${m.verified ? '<span title="Проверенный мастер" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-sky-500 text-white text-[10px] font-bold shrink-0">✓</span>' : ''}
+                ${m.isTop ? '<span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-md shrink-0">ТОП</span>' : ''}
               </div>
-
-              <div class="text-xs text-slate-500 truncate">${master.title}</div>
-
-              <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">
-                  ★ ${master.rating.toFixed(2)} <span class="font-normal text-amber-700/70">(${master.reviewsCount})</span>
-                </span>
-                <span class="text-[11px] font-medium px-2 py-0.5 rounded-md border ${badgeClass}">
-                  ${master.format}
-                </span>
-                <span class="text-[11px] text-slate-400">• ${master.district}</span>
+              <p class="text-xs text-slate-500 truncate mt-0.5">${m.title}</p>
+              <div class="flex items-center flex-wrap gap-x-2 gap-y-1 text-[11px] text-slate-500 mt-1">
+                <span class="font-bold text-slate-800">★ ${Number(m.rating || 5).toFixed(2)} <span class="font-normal text-slate-400">(${m.reviewsCount || 1})</span></span>
+                <span>•</span>
+                <span class="text-rose-600 font-medium">${m.district}</span>
+                <span>•</span>
+                <span>${m.format}</span>
               </div>
             </div>
+
+            <button
+              type="button"
+              onclick="toggleFavorite('${m.id}', event)"
+              aria-label="В избранное"
+              class="w-8 h-8 rounded-full bg-slate-50 hover:bg-rose-50 flex items-center justify-center shrink-0 text-base transition"
+            >
+              ${isFav ? '❤️' : '🤍'}
+            </button>
           </div>
 
-          <!-- Мини-превью портфолио (3 работы) -->
-          <div class="grid grid-cols-3 gap-2 mt-3">
-            ${master.portfolio.slice(0, 3).map(work => work.imageUrl ? `
-              <div class="h-20 rounded-xl relative overflow-hidden border border-black/5 bg-slate-100">
-                <img src="${work.imageUrl}" alt="${work.title}" class="w-full h-full object-cover" />
-                <span class="absolute bottom-1 left-1 right-1 text-[9px] font-semibold bg-black/65 text-white px-1.5 py-0.5 rounded-md truncate">${work.tag || work.title}</span>
-              </div>
-            ` : `
-              <div class="h-16 rounded-xl bg-gradient-to-br ${work.gradient} p-2 flex flex-col justify-between border border-black/5">
-                <span class="self-start text-[9px] font-semibold bg-white/85 text-slate-700 px-1.5 py-0.5 rounded-md truncate max-w-full">${work.tag}</span>
-                <span class="text-[10px] font-medium text-slate-700 leading-tight line-clamp-1">${work.title}</span>
+          <div class="bg-slate-50/90 rounded-xl p-2.5 space-y-1.5">
+            ${topServices.map(s => `
+              <div class="flex items-center justify-between text-xs gap-2">
+                <span class="text-slate-700 truncate">${s.name}</span>
+                <span class="font-bold text-slate-900 shrink-0">${s.price} ₽</span>
               </div>
             `).join('')}
           </div>
 
-          <!-- Ближайшие свободные окошки -->
-          <div class="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            <span class="text-[10px] font-semibold text-slate-400 shrink-0">Окна:</span>
-            ${master.slots.slice(0, 3).map(slot => `
-              <span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-md ${
-                slot.toLowerCase().includes('сегодня')
-                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'
-                  : 'bg-slate-100 text-slate-600'
-              }">${slot}</span>
-            `).join('')}
-          </div>
-
-          <!-- Нижняя панель карточки: адрес и цена -->
-          <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-[11px] text-slate-500 truncate">📍 ${master.address}</div>
+          <div class="flex items-center justify-between pt-0.5 gap-2">
+            <div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
+              <span>🟢</span>
+              <span>Окно: ${m.nextSlot || 'По запросу'}</span>
             </div>
-
-            <div class="flex items-center gap-2 shrink-0">
-              <div class="text-xs font-extrabold text-slate-900">от ${formatPrice(master.priceFrom)}</div>
-              <span class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">
-                Прайс →
-              </span>
+            <div class="text-xs font-bold text-slate-900">
+              от ${m.priceFrom} ₽ <span class="text-rose-500 ml-1">→</span>
             </div>
           </div>
         </article>
@@ -1821,255 +1791,202 @@
     }
 
     function renderCatalog() {
-      const list = getFilteredMasters();
-      const container = document.getElementById('mastersList');
-      const emptyState = document.getElementById('emptyCatalogState');
-      const countTitle = document.getElementById('catalogCountTitle');
+      const listEl = document.getElementById('mastersList');
+      const emptyEl = document.getElementById('emptyCatalogState');
+      const countEl = document.getElementById('catalogCountTitle');
+      if (!listEl) return;
 
-      countTitle.textContent = `Найдено мастеров: ${list.length}`;
+      const q = state.search.trim().toLowerCase();
 
-      if (list.length === 0) {
-        container.innerHTML = '';
-        emptyState.classList.remove('hidden');
+      let filtered = mastersData.filter(m => {
+        if (m.isPaused || m.status === 'pending') return false;
+        if (state.category !== 'all' && m.category !== state.category) return false;
+        if (state.district !== 'all' && m.district !== state.district) return false;
+        if (state.format !== 'all' && m.format !== state.format) return false;
+        if (state.onlyModels && !m.isModelCall) return false;
+
+        if (state.subservice) {
+          const subLower = state.subservice.toLowerCase();
+          if (subLower === 'свободно сегодня') {
+            if (!(m.nextSlot || '').toLowerCase().includes('сегодня')) return false;
+          } else if (subLower === 'топ-рейтинг') {
+            if ((m.rating || 0) < 4.95) return false;
+          } else if (subLower === 'выезд на дом') {
+            if (m.format !== 'Выезд к клиенту') return false;
+          } else {
+            const haystack = `${m.title} ${m.bio} ${(m.services || []).map(s => s.name).join(' ')}`.toLowerCase();
+            if (!haystack.includes(subLower.split(' ')[0])) return false;
+          }
+        }
+
+        if (q) {
+          const fullText = `${m.name} ${m.title} ${m.category} ${m.district} ${m.address} ${m.bio} ${(m.services || []).map(s => s.name).join(' ')}`.toLowerCase();
+          if (!fullText.includes(q)) return false;
+        }
+
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (a.isTop && !b.isTop) return -1;
+        if (!a.isTop && b.isTop) return 1;
+        if (state.sort === 'price_asc') return (a.priceFrom || 0) - (b.priceFrom || 0);
+        if (state.sort === 'reviews') return (b.reviewsCount || 0) - (a.reviewsCount || 0);
+        return (b.rating || 0) - (a.rating || 0);
+      });
+
+      if (countEl) countEl.textContent = `Найдено мастеров: ${filtered.length}`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '';
+        if (emptyEl) emptyEl.classList.remove('hidden');
       } else {
-        emptyState.classList.add('hidden');
-        container.innerHTML = list.map(createMasterCardHTML).join('');
+        if (emptyEl) emptyEl.classList.add('hidden');
+        listEl.innerHTML = filtered.map(buildMasterCardHTML).join('');
       }
     }
 
     // =========================================================================
-    // ИЗБРАННОЕ И МОИ ЗАПИСИ
+    // ВКЛАДКА ИЗБРАННОЕ И ВКЛАДКА МОИ ЗАПИСИ
     // =========================================================================
-    function toggleFavorite(masterId) {
-      triggerHaptic('impact');
-      const master = mastersData.find(m => m.id === masterId);
-      if (!master) return;
-
-      if (state.favorites.has(masterId)) {
-        state.favorites.delete(masterId);
-        showToast('Удалено из избранного', master.name, '🤍');
-      } else {
-        state.favorites.add(masterId);
-        showToast('Добавлено в избранное', master.name, '❤️');
-      }
-
-      updateBadges();
-      renderCatalog();
-      renderFavorites();
-      persistStateToStorage();
-      if (state.selectedMasterId === masterId) {
-        renderMasterModalContent();
-      }
-    }
-
     function renderFavorites() {
-      const favMasters = mastersData.filter(m => state.favorites.has(m.id));
       const listEl = document.getElementById('favoritesList');
       const emptyEl = document.getElementById('emptyFavoritesState');
-      document.getElementById('favoritesBadgeCount').textContent = favMasters.length;
+      const badgeEl = document.getElementById('favoritesBadgeCount');
+      if (!listEl) return;
+
+      const favMasters = mastersData.filter(m => state.favorites.has(m.id));
+      if (badgeEl) badgeEl.textContent = favMasters.length;
 
       if (favMasters.length === 0) {
         listEl.innerHTML = '';
-        emptyEl.classList.remove('hidden');
+        if (emptyEl) emptyEl.classList.remove('hidden');
       } else {
-        emptyEl.classList.add('hidden');
-        listEl.innerHTML = favMasters.map(createMasterCardHTML).join('');
+        if (emptyEl) emptyEl.classList.add('hidden');
+        listEl.innerHTML = favMasters.map(buildMasterCardHTML).join('');
       }
     }
 
     function renderBookings() {
       const listEl = document.getElementById('bookingsList');
       const emptyEl = document.getElementById('emptyBookingsState');
-      document.getElementById('bookingsBadgeCount').textContent = state.bookings.length;
+      const badgeEl = document.getElementById('bookingsBadgeCount');
+      if (!listEl) return;
+
+      if (badgeEl) badgeEl.textContent = state.bookings.length;
 
       if (state.bookings.length === 0) {
         listEl.innerHTML = '';
-        emptyEl.classList.remove('hidden');
+        if (emptyEl) emptyEl.classList.remove('hidden');
         return;
       }
 
-      emptyEl.classList.add('hidden');
+      if (emptyEl) emptyEl.classList.add('hidden');
       listEl.innerHTML = state.bookings.map(b => `
-        <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs space-y-2.5">
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-2xs space-y-2.5">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <span class="inline-block text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">
-                ● ${b.status}
-              </span>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                b.status === 'Отменена' ? 'bg-slate-100 text-slate-500' : 'bg-emerald-50 text-emerald-700'
+              }">${b.status}</span>
               <h3 class="text-sm font-bold text-slate-900 mt-1">${b.masterName}</h3>
-              <div class="text-xs text-slate-500">${b.masterCategory}</div>
+              <p class="text-xs text-slate-600">${b.serviceName}</p>
             </div>
-            <div class="text-right">
-              <div class="text-sm font-extrabold text-slate-900">${formatPrice(b.price)}</div>
-              <div class="text-xs font-semibold text-rose-500 mt-0.5">${b.slot}</div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-extrabold text-slate-900">${b.price} ₽</div>
+              <div class="text-[11px] font-semibold text-rose-600 mt-0.5">${b.slot}</div>
             </div>
           </div>
 
-          <div class="bg-slate-50 rounded-xl p-2.5 text-xs text-slate-700 space-y-1">
-            <div class="font-medium">${b.serviceName}</div>
-            <div class="text-slate-500">📍 ${b.address}</div>
+          <div class="text-[11px] text-slate-500 bg-slate-50 rounded-xl p-2.5 space-y-0.5">
+            <div>📍 ${b.address}</div>
+            ${b.clientName ? `<div>👤 Клиент: ${b.clientName}</div>` : ''}
+            ${b.comment ? `<div>💬 Комментарий: ${b.comment}</div>` : ''}
           </div>
 
-          <div class="flex items-center gap-2 pt-1">
-            <button type="button" onclick="openRescheduleModal('${b.id}')" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 transition">
-              Перенести время
-            </button>
-            <button type="button" onclick="cancelBooking('${b.id}')" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-600 transition">
-              Отменить
-            </button>
-          </div>
+          ${b.status !== 'Отменена' ? `
+            <div class="flex items-center gap-2 pt-0.5">
+              <button type="button" onclick="openMasterModal('${b.masterId}')" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+                Карточка мастера
+              </button>
+              <button type="button" onclick="cancelBooking('${b.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                Отменить
+              </button>
+            </div>
+          ` : ''}
         </div>
       `).join('');
     }
 
-    function openRescheduleModal(bookingId) {
-      const booking = state.bookings.find(b => b.id === bookingId);
-      if (!booking) return;
-      state.rescheduleBookingId = bookingId;
-      openMasterModal(booking.masterId, true);
-      showToast('Перенос записи', 'Выберите новое удобное окошко ниже', '🕒');
-    }
-
     function cancelBooking(bookingId) {
-      state.bookings = state.bookings.filter(b => b.id !== bookingId);
-      updateBadges();
+      const target = state.bookings.find(b => b.id === bookingId);
+      if (!target) return;
+      target.status = 'Отменена';
+      syncBookingWithSupabase(target);
       renderBookings();
-      persistStateToStorage();
-      showToast('Запись отменена', 'Мастер получил уведомление в Telegram', '📅');
-    }
-
-    function updateBadges() {
-      const favDot = document.getElementById('navFavDot');
-      const bookDot = document.getElementById('navBookDot');
-      const cabDot = document.getElementById('navCabDot');
-
-      if (state.favorites.size > 0) {
-        favDot.textContent = state.favorites.size;
-        favDot.classList.remove('hidden');
-      } else {
-        favDot.classList.add('hidden');
-      }
-
-      if (state.bookings.length > 0) {
-        bookDot.textContent = state.bookings.length;
-        bookDot.classList.remove('hidden');
-      } else {
-        bookDot.classList.add('hidden');
-      }
-
-      if (state.myCabinetMasters.length > 0) {
-        cabDot.textContent = state.myCabinetMasters.length;
-        cabDot.classList.remove('hidden');
-      } else {
-        cabDot.classList.add('hidden');
-      }
+      showToast('Запись отменена', 'Окошко освобождено у мастера', '📅');
     }
 
     // =========================================================================
-    // КАБИНЕТ МАСТЕРА И МОДЕРАЦИЯ АНКЕТ
+    // КАБИНЕТ МАСТЕРА И МОДЕРАЦИЯ (ТОЛЬКО ДЛЯ АДМИНА)
     // =========================================================================
-    const PRESET_QUICK_SLOTS = ['Сегодня, 18:00', 'Сегодня, 20:00', 'Завтра, 11:00', 'Завтра, 15:00', 'Завтра, 18:30'];
-
-    function toggleCabinetSlot(masterId, slotLabel) {
-      const m = state.myCabinetMasters.find(item => item.id === masterId);
-      if (!m) return;
-      triggerHaptic('selection');
-      if (m.slots.includes(slotLabel)) {
-        m.slots = m.slots.filter(s => s !== slotLabel);
-      } else {
-        m.slots.push(slotLabel);
-      }
-      if (m.slots.length > 0) m.nextSlot = m.slots[0];
-      renderCabinet();
-      renderCatalog();
-      syncMasterWithSupabase(m);
-    }
-
-    function toggleCabinetPause(masterId) {
-      const m = state.myCabinetMasters.find(item => item.id === masterId);
-      if (!m) return;
-      triggerHaptic('impact');
-      m.isPaused = !m.isPaused;
-      renderCabinet();
-      renderCatalog();
-      syncMasterWithSupabase(m);
-      showToast(
-        m.isPaused ? 'Анкета на паузе' : 'Приём записей возобновлён',
-        m.isPaused ? 'Карточка временно скрыта из поиска' : 'Клиенты снова видят вашу анкету',
-        m.isPaused ? '⏸️' : '▶️'
-      );
-    }
-
     function renderCabinet() {
       const listEl = document.getElementById('cabinetList');
       const emptyEl = document.getElementById('emptyCabinetState');
-      document.getElementById('cabinetCountBadge').textContent = state.myCabinetMasters.length;
+      const badgeEl = document.getElementById('cabinetCountBadge');
+      const adminWrapper = document.getElementById('adminWrapperBlock');
+      if (!listEl) return;
 
-      if (state.myCabinetMasters.length === 0) {
+      if (adminWrapper) {
+        adminWrapper.classList.toggle('hidden', !state.hasAdminRights);
+      }
+
+      const allMyMasters = [
+        ...state.myCabinetMasters,
+        ...mastersData.filter(m => m.ownerTgId && currentUserId && String(m.ownerTgId) === String(currentUserId))
+      ];
+
+      if (badgeEl) badgeEl.textContent = allMyMasters.length;
+
+      if (allMyMasters.length === 0) {
         listEl.innerHTML = '';
-        emptyEl.classList.remove('hidden');
+        if (emptyEl) emptyEl.classList.remove('hidden');
         return;
       }
 
-      emptyEl.classList.add('hidden');
-      listEl.innerHTML = state.myCabinetMasters.map(m => {
+      if (emptyEl) emptyEl.classList.add('hidden');
+      listEl.innerHTML = allMyMasters.map(m => {
         const isPending = m.status === 'pending';
         return `
-          <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs space-y-3">
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-2xs space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md ${
-                    isPending ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                  }">
-                    ${isPending ? '⏳ На модерации' : '✅ Опубликовано'}
-                  </span>
-                  ${m.isPaused ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-200 text-slate-700">⏸️ На паузе</span>` : ''}
-                </div>
-                <h4 class="text-sm font-bold text-slate-900 mt-1.5">${m.name}</h4>
-                <div class="text-xs text-slate-500">${m.category} • ${m.district}</div>
+                <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                  isPending
+                    ? 'bg-amber-100 text-amber-800'
+                    : m.isPaused
+                      ? 'bg-slate-200 text-slate-700'
+                      : 'bg-emerald-100 text-emerald-700'
+                }">
+                  ${isPending ? '⏳ На модерации' : m.isPaused ? '⏸️ На паузе' : '✅ Опубликовано в каталоге'}
+                </span>
+                <h4 class="text-sm font-bold text-slate-900 mt-1">${m.name}</h4>
+                <p class="text-xs text-slate-500">${m.title} • ${m.district}</p>
               </div>
-              <div class="text-right">
-                <div class="text-xs font-extrabold text-slate-900">от ${formatPrice(m.priceFrom)}</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">${m.services.length} усл.</div>
-              </div>
-            </div>
-
-            <div class="bg-slate-50 rounded-xl p-2.5 text-xs text-slate-600 space-y-1">
-              ${m.services.map(s => `
-                <div class="flex justify-between">
-                  <span class="truncate pr-2">${s.name}</span>
-                  <span class="font-bold text-slate-800 shrink-0">${formatPrice(s.price)}</span>
-                </div>
-              `).join('')}
-            </div>
-
-            <!-- Быстрое управление свободными окошками -->
-            <div class="space-y-1.5 pt-1">
-              <div class="text-[11px] font-bold text-slate-700">Мои свободные окошки (нажмите для вкл/выкл):</div>
-              <div class="flex flex-wrap gap-1.5">
-                ${PRESET_QUICK_SLOTS.map(slot => {
-                  const active = m.slots.includes(slot);
-                  return `
-                    <button
-                      type="button"
-                      onclick="toggleCabinetSlot('${m.id}', '${slot}')"
-                      class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition ${
-                        active ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white text-slate-500 border-slate-200'
-                      }"
-                    >
-                      ${active ? '✓ ' : '+ '}${slot}
-                    </button>
-                  `;
-                }).join('')}
-              </div>
+              <div class="text-xs font-extrabold text-slate-900">от ${m.priceFrom} ₽</div>
             </div>
 
             <div class="flex items-center gap-2">
               ${isPending ? `
-                <button type="button" onclick="approveCabinetMaster('${m.id}')" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition">
-                  Одобрить (тест админа)
-                </button>
+                ${state.hasAdminRights ? `
+                  <button type="button" onclick="approveCabinetMaster('${m.id}')" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition">
+                    Одобрить публикацию
+                  </button>
+                ` : `
+                  <div class="flex-1 py-2 px-3 rounded-xl bg-amber-50 text-amber-800 text-[11px] font-medium text-center">
+                    Ожидает проверки администратором
+                  </div>
+                `}
               ` : `
                 <button type="button" onclick="openMasterModal('${m.id}')" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
                   Открыть карточку
@@ -2087,113 +2004,80 @@
     }
 
     function approveCabinetMaster(masterId) {
-      const m = state.myCabinetMasters.find(item => item.id === masterId);
-      if (!m || m.status === 'approved') return;
-
-      triggerHaptic('success');
-      m.status = 'approved';
-      m.verified = true;
-      mastersData.unshift(m);
+      if (!state.hasAdminRights) return;
+      const idx = state.myCabinetMasters.findIndex(m => m.id === masterId);
+      if (idx === -1) return;
+      const approvedMaster = { ...state.myCabinetMasters[idx], status: 'approved', verified: true };
+      state.myCabinetMasters.splice(idx, 1);
+      mastersData.unshift(approvedMaster);
+      syncMasterWithSupabase(approvedMaster);
       updateBadges();
-      renderCategories();
-      renderCatalog();
       renderCabinet();
       renderAdminPanel();
-      syncMasterWithSupabase(m);
-      showToast('Анкета одобрена!', `${m.name} опубликована в общем каталоге`, '✅');
+      renderCatalog();
+      showToast('Анкета опубликована!', `${approvedMaster.name} теперь в каталоге`, '✅');
     }
 
     function rejectPendingMaster(masterId) {
-      const m = state.myCabinetMasters.find(item => item.id === masterId);
-      if (!m) return;
-
-      triggerHaptic('warning');
-      state.myCabinetMasters = state.myCabinetMasters.filter(item => item.id !== masterId);
+      if (!state.hasAdminRights) return;
+      const idx = state.myCabinetMasters.findIndex(m => m.id === masterId);
+      if (idx === -1) return;
+      state.myCabinetMasters.splice(idx, 1);
+      deleteMasterFromSupabase(masterId);
       updateBadges();
       renderCabinet();
       renderAdminPanel();
-      deleteMasterFromSupabase(masterId);
-      showToast('Заявка отклонена', `Анкета ${m.name} снята с модерации`, '❌');
+      showToast('Заявка отклонена', 'Анкета удалена из очереди модерации', '🗑️');
     }
 
-    // =========================================================================
-    // АДМИНКА: РЕДАКТИРОВАНИЕ, СКРЫТИЕ И УДАЛЕНИЕ ОБЪЯВЛЕНИЙ
-    // =========================================================================
-    function toggleAdminMode() {
-      state.isAdminMode = !state.isAdminMode;
+    function toggleCabinetPause(masterId) {
+      const m = mastersData.find(item => item.id === masterId);
+      if (!m) return;
+      m.isPaused = !m.isPaused;
+      syncMasterWithSupabase(m);
+      renderCabinet();
       renderAdminPanel();
-      showToast(
-        state.isAdminMode ? 'Режим админа включён' : 'Режим обычного пользователя',
-        state.isAdminMode ? 'Доступно редактирование всех карточек каталога' : 'Панель администратора скрыта',
-        state.isAdminMode ? '🛠️' : '👤'
-      );
+      renderCatalog();
+      showToast(m.isPaused ? 'Анкета скрыта' : 'Анкета снова активна', m.name, m.isPaused ? '⏸️' : '▶️');
+    }
+
+    function toggleAdminMode() {
+      if (!state.hasAdminRights) return;
+      state.isAdminMode = !state.isAdminMode;
+      const panel = document.getElementById('adminPanelSection');
+      const btn = document.getElementById('toggleAdminRoleBtn');
+      if (panel) panel.classList.toggle('hidden', !state.isAdminMode);
+      if (btn) btn.textContent = state.isAdminMode ? 'Свернуть панель' : 'Открыть панель';
     }
 
     function renderAdminPanel() {
-      const wrapperBlock = document.getElementById('adminWrapperBlock');
-      if (wrapperBlock && !state.hasAdminRights) {
-        wrapperBlock.classList.add('hidden');
-        return;
-      }
+      const wrapper = document.getElementById('adminWrapperBlock');
+      if (wrapper) wrapper.classList.toggle('hidden', !state.hasAdminRights);
+      if (!state.hasAdminRights) return;
 
-      const toggleBtn = document.getElementById('toggleAdminRoleBtn');
-      const panelSection = document.getElementById('adminPanelSection');
-      const hintEl = document.getElementById('adminAccessHint');
-
-      if (!state.isAdminMode) {
-        toggleBtn.textContent = 'Войти как Админ';
-        toggleBtn.className = 'shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white active:scale-95 transition';
-        hintEl.textContent = 'Скрыто для обычных посетителей • нажмите для проверки';
-        panelSection.classList.add('hidden');
-        return;
-      }
-
-      toggleBtn.textContent = 'Выйти из Админа';
-      toggleBtn.className = 'shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white active:scale-95 transition';
-      hintEl.textContent = 'Модерация новых заявок и управление мастерами';
-      panelSection.classList.remove('hidden');
-
-      // 1. Рендер очереди модерации
-      const pendingItems = state.myCabinetMasters.filter(m => m.status === 'pending');
+      // 1. Очередь модерации
       const pendingBadge = document.getElementById('adminPendingCountBadge');
-      const pendingListEl = document.getElementById('adminPendingList');
-      if (pendingBadge && pendingListEl) {
-        pendingBadge.textContent = pendingItems.length;
-        if (pendingItems.length === 0) {
-          pendingListEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-2">Новых анкет на проверке сейчас нет</div>`;
+      const pendingList = document.getElementById('adminPendingList');
+      if (pendingBadge) pendingBadge.textContent = state.myCabinetMasters.length;
+      if (pendingList) {
+        if (state.myCabinetMasters.length === 0) {
+          pendingList.innerHTML = '<div class="text-xs text-slate-400 text-center py-2">Новых заявок на модерацию пока нет</div>';
         } else {
-          pendingListEl.innerHTML = pendingItems.map(m => `
-            <div class="bg-amber-50/60 rounded-xl p-3 border border-amber-200/80 space-y-2">
+          pendingList.innerHTML = state.myCabinetMasters.map(m => `
+            <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2">
               <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-slate-900 truncate">${m.name}</div>
-                  <div class="text-[11px] text-slate-600 truncate">${m.title} • ${m.district}</div>
-                  <div class="text-[10px] text-slate-500 mt-0.5">📍 ${m.address}</div>
+                <div>
+                  <div class="text-xs font-bold text-slate-900">${m.name}</div>
+                  <div class="text-[11px] text-slate-600">${m.category} • ${m.district} • от ${m.priceFrom} ₽</div>
                 </div>
-                <span class="text-xs font-extrabold text-slate-900 shrink-0">от ${formatPrice(m.priceFrom)}</span>
+                <span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">Новая</span>
               </div>
-              <div class="text-[11px] text-slate-600 bg-white/80 rounded-lg p-2 line-clamp-2">${m.bio}</div>
-              <div class="flex items-center gap-1.5 pt-0.5">
-                <button
-                  type="button"
-                  onclick="approveCabinetMaster('${m.id}')"
-                  class="flex-1 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-bold transition"
-                >
-                  ✅ Одобрить
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="approveCabinetMaster('${m.id}')" class="flex-1 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">
+                  ✓ Опубликовать
                 </button>
-                <button
-                  type="button"
-                  onclick="openEditMasterModal('${m.id}')"
-                  class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-bold transition"
-                >
-                  ✏️ Править
-                </button>
-                <button
-                  type="button"
-                  onclick="rejectPendingMaster('${m.id}')"
-                  class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold transition"
-                >
-                  ❌
+                <button type="button" onclick="rejectPendingMaster('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold">
+                  Отклонить
                 </button>
               </div>
             </div>
@@ -2216,83 +2100,53 @@
 
       document.getElementById('adminTotalCountBadge').textContent = filtered.length;
       const listEl = document.getElementById('adminMastersList');
+      if (!listEl) return;
 
       listEl.innerHTML = filtered.map(m => `
-        <div class="bg-white rounded-2xl p-3 border border-slate-200/80 space-y-2">
+        <div class="bg-white rounded-xl p-3 border border-slate-200/80 space-y-2">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <h4 class="text-xs font-bold text-slate-900 truncate">${m.name}</h4>
-                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${m.district}</span>
-                ${m.isTop ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">👑 ТОП</span>` : ''}
-                ${m.isModelCall ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">🔥 Модель</span>` : ''}
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-900 truncate">${m.name}</span>
+                ${m.isTop ? '<span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 rounded font-bold">ТОП</span>' : ''}
+                ${m.isPaused ? '<span class="text-[10px] bg-slate-200 text-slate-700 px-1.5 rounded font-bold">Пауза</span>' : ''}
               </div>
-              <div class="text-[11px] text-slate-500 truncate mt-0.5">${m.category} • до ${m.activeUntil || '31.12.2026'}</div>
+              <div class="text-[11px] text-slate-500 truncate">${m.category} • ${m.district} • от ${m.priceFrom} ₽</div>
             </div>
-            <div class="text-xs font-extrabold text-slate-900 shrink-0">от ${formatPrice(m.priceFrom)}</div>
-          </div>
-
-          <div class="flex items-center gap-1.5 pt-1">
-            <button
-              type="button"
-              onclick="toggleAdminTopPin('${m.id}')"
-              class="px-2.5 py-1.5 rounded-xl ${m.isTop ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-800'} text-[11px] font-bold transition"
-            >
-              ${m.isTop ? '👑 В ТОПе' : '👑 В ТОП'}
-            </button>
-            <button
-              type="button"
-              onclick="openEditMasterModal('${m.id}')"
-              class="flex-1 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold transition"
-            >
-              ✏️ Редактировать
-            </button>
-            <button
-              type="button"
-              onclick="deleteMasterListing('${m.id}')"
-              class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold transition"
-            >
-              Удалить
-            </button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="openEditMasterModal('${m.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-semibold">
+                ✏️ Изменить
+              </button>
+              <button type="button" onclick="deletePublishedMaster('${m.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-semibold">
+                🗑️
+              </button>
+            </div>
           </div>
         </div>
       `).join('');
     }
 
-    function toggleAdminTopPin(masterId) {
-      const master = mastersData.find(m => m.id === masterId);
-      if (!master) return;
-      triggerHaptic('impact');
-      master.isTop = !master.isTop;
-      renderCatalog();
-      renderAdminPanel();
-      syncMasterWithSupabase(master);
-      showToast(
-        master.isTop ? 'Закреплено в ТОП' : 'Снято с ТОПа',
-        `${master.name} ${master.isTop ? 'поднята в начало выдачи' : 'возвращена в обычную сортировку'}`,
-        '👑'
-      );
-    }
-
     function openEditMasterModal(masterId) {
-      const master = mastersData.find(m => m.id === masterId) || state.myCabinetMasters.find(m => m.id === masterId);
-      if (!master) return;
-
+      if (!state.hasAdminRights) return;
+      const m = mastersData.find(item => item.id === masterId);
+      if (!m) return;
       const form = document.getElementById('editMasterForm');
-      form.masterId.value = master.id;
-      form.name.value = master.name;
-      form.title.value = master.title;
-      form.category.value = master.category;
-      form.district.value = master.district;
-      form.format.value = master.format;
-      form.priceFrom.value = master.priceFrom;
-      form.nextSlot.value = master.nextSlot || '';
-      form.activeUntil.value = master.activeUntil || '31.12.2026';
-      form.verified.checked = Boolean(master.verified);
-      form.isTop.checked = Boolean(master.isTop);
-      form.isModelCall.checked = Boolean(master.isModelCall);
-      form.address.value = master.address;
-      form.bio.value = master.bio || '';
+      if (!form) return;
+
+      form.masterId.value = m.id;
+      form.name.value = m.name || '';
+      form.title.value = m.title || '';
+      form.category.value = m.category || 'Ногтевой сервис';
+      form.district.value = m.district || 'Вахитовский';
+      form.format.value = m.format || 'В студии';
+      form.priceFrom.value = m.priceFrom || 1000;
+      form.nextSlot.value = m.nextSlot || '';
+      form.activeUntil.value = m.activeUntil || '';
+      form.verified.checked = Boolean(m.verified);
+      form.isTop.checked = Boolean(m.isTop);
+      form.isModelCall.checked = Boolean(m.isModelCall);
+      form.address.value = m.address || '';
+      form.bio.value = m.bio || '';
 
       document.getElementById('editMasterBackdrop').classList.remove('hidden');
       syncTelegramBackButton();
@@ -2303,123 +2157,65 @@
       syncTelegramBackButton();
     }
 
-    function saveEditedMaster(e) {
-      e.preventDefault();
-      const form = e.target;
-      const id = form.masterId.value;
-      const master = mastersData.find(m => m.id === id) || state.myCabinetMasters.find(m => m.id === id);
-      if (!master) return;
+    function saveEditedMaster(event) {
+      event.preventDefault();
+      if (!state.hasAdminRights) return;
+      const form = event.target;
+      const m = mastersData.find(item => item.id === form.masterId.value);
+      if (!m) return;
 
-      master.name = form.name.value.trim();
-      master.title = form.title.value.trim();
-      master.category = form.category.value;
-      master.district = form.district.value;
-      master.format = form.format.value;
-      master.priceFrom = Math.max(100, Number(form.priceFrom.value) || master.priceFrom);
-      master.nextSlot = form.nextSlot.value.trim() || master.nextSlot;
-      master.activeUntil = form.activeUntil.value.trim() || '31.12.2026';
-      master.verified = form.verified.checked;
-      master.isTop = form.isTop.checked;
-      master.isModelCall = form.isModelCall.checked;
-      master.address = form.address.value.trim();
-      master.bio = form.bio.value.trim();
+      m.name = form.name.value.trim();
+      m.title = form.title.value.trim();
+      m.category = form.category.value;
+      m.district = form.district.value;
+      m.format = form.format.value;
+      m.priceFrom = Number(form.priceFrom.value) || m.priceFrom;
+      m.nextSlot = form.nextSlot.value.trim();
+      m.activeUntil = form.activeUntil.value.trim();
+      m.verified = form.verified.checked;
+      m.isTop = form.isTop.checked;
+      m.isModelCall = form.isModelCall.checked;
+      m.address = form.address.value.trim();
+      m.bio = form.bio.value.trim();
 
-      const parts = master.name.split(' ');
-      master.initials = ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase() || master.initials;
-
-      if (master.services.length > 0 && master.services[0].price > master.priceFrom) {
-        master.services[0].price = master.priceFrom;
-      }
-
+      syncMasterWithSupabase(m);
       closeEditMasterModal();
-      renderCategories();
-      renderCatalog();
-      renderFavorites();
-      renderCabinet();
       renderAdminPanel();
-      syncMasterWithSupabase(master);
-      showToast('Объявление обновлено', `${master.name} — изменения сохранены`, '✏️');
+      renderCatalog();
+      showToast('Изменения сохранены', m.name, '✅');
     }
 
-    function deleteMasterListing(masterId) {
-      const master = mastersData.find(m => m.id === masterId);
-      if (!master) return;
-
-      mastersData = mastersData.filter(m => m.id !== masterId);
-      state.favorites.delete(masterId);
-      state.myCabinetMasters = state.myCabinetMasters.filter(m => m.id !== masterId);
-
-      updateBadges();
-      renderCategories();
-      renderCatalog();
-      renderFavorites();
-      renderCabinet();
-      renderAdminPanel();
+    function deletePublishedMaster(masterId) {
+      if (!state.hasAdminRights) return;
+      const idx = mastersData.findIndex(item => item.id === masterId);
+      if (idx === -1) return;
+      const removed = mastersData.splice(idx, 1)[0];
       deleteMasterFromSupabase(masterId);
-      showToast('Объявление удалено', `${master.name} убрано из каталога`, '🗑️');
+      renderAdminPanel();
+      renderCatalog();
+      showToast('Анкета удалена', removed.name, '🗑️');
     }
 
     // =========================================================================
-    // ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК НИЖНЕЙ НАВИГАЦИИ
+    // МОДАЛЬНОЕ ОКНО КАРТОЧКИ МАСТЕРА И ОНЛАЙН-ЗАПИСЬ
     // =========================================================================
-    function switchTab(tabName) {
-      triggerHaptic('selection');
-      state.activeTab = tabName;
-
-      document.getElementById('viewCatalog').classList.toggle('hidden', tabName !== 'catalog');
-      document.getElementById('viewFavorites').classList.toggle('hidden', tabName !== 'favorites');
-      document.getElementById('viewBookings').classList.toggle('hidden', tabName !== 'bookings');
-      document.getElementById('viewCabinet').classList.toggle('hidden', tabName !== 'cabinet');
-
-      // Скрываем фильтры поиска на других вкладках для чистоты интерфейса
-      document.getElementById('catalogHeaderControls').classList.toggle('hidden', tabName !== 'catalog');
-
-      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-        const isCurrent = btn.dataset.tab === tabName;
-        btn.classList.toggle('text-rose-500', isCurrent);
-        btn.classList.toggle('font-semibold', isCurrent);
-        btn.classList.toggle('text-slate-400', !isCurrent);
-        btn.classList.toggle('font-medium', !isCurrent);
-      });
-
-      if (tabName === 'favorites') renderFavorites();
-      if (tabName === 'bookings') renderBookings();
-      if (tabName === 'cabinet') {
-        renderCabinet();
-        renderAdminPanel();
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // =========================================================================
-    // BOTTOM SHEET: ДЕТАЛЬНАЯ КАРТОЧКА МАСТЕРА И ОНЛАЙН-ЗАПИСЬ
-    // =========================================================================
-    function openMasterModal(masterId, openBookingImmediately = false) {
-      const master = mastersData.find(m => m.id === masterId);
-      if (!master) return;
-
-      triggerHaptic('impact');
-      state.selectedMasterId = master.id;
-      state.selectedServiceId = master.services[0]?.id || null;
-      state.selectedSlot = master.slots[0] || 'Завтра, 12:00';
+    function openMasterModal(masterId) {
+      const m = mastersData.find(item => item.id === masterId);
+      if (!m) return;
+      state.selectedMasterId = masterId;
+      state.selectedServiceId = m.services?.[0]?.id || null;
+      state.selectedSlot = m.slots?.[0] || m.nextSlot || 'По согласованию';
       state.modalInnerTab = 'services';
-      state.bookingStepOpen = openBookingImmediately;
+      state.bookingStepOpen = false;
 
-      renderMasterModalContent();
       document.getElementById('masterModalBackdrop').classList.remove('hidden');
+      renderMasterModalContent();
       syncTelegramBackButton();
-
-      if (openBookingImmediately) {
-        const contentEl = document.getElementById('masterModalContent');
-        setTimeout(() => contentEl.scrollTo({ top: contentEl.scrollHeight, behavior: 'smooth' }), 60);
-      }
     }
 
     function closeMasterModal() {
       document.getElementById('masterModalBackdrop').classList.add('hidden');
       state.selectedMasterId = null;
-      state.bookingStepOpen = false;
-      state.rescheduleBookingId = null;
       syncTelegramBackButton();
     }
 
@@ -2428,72 +2224,19 @@
       renderMasterModalContent();
     }
 
-    function selectMasterService(serviceId) {
+    function selectModalService(serviceId) {
       state.selectedServiceId = serviceId;
       renderMasterModalContent();
     }
 
-    function selectMasterSlot(slot) {
+    function selectModalSlot(slot) {
       state.selectedSlot = slot;
       renderMasterModalContent();
     }
 
-    function toggleBookingStep(open) {
-      state.modalInnerTab = 'services';
-      state.bookingStepOpen = open;
+    function toggleBookingFormInModal() {
+      state.bookingStepOpen = !state.bookingStepOpen;
       renderMasterModalContent();
-      if (open) {
-        const contentEl = document.getElementById('masterModalContent');
-        setTimeout(() => {
-          contentEl.scrollTo({ top: contentEl.scrollHeight, behavior: 'smooth' });
-        }, 50);
-      }
-    }
-
-    function confirmBookingSubmit(e) {
-      e.preventDefault();
-      const master = mastersData.find(m => m.id === state.selectedMasterId);
-      if (!master) return;
-
-      const service = master.services.find(s => s.id === state.selectedServiceId) || master.services[0];
-      const comment = e.target.comment.value.trim();
-
-      if (state.rescheduleBookingId) {
-        const existing = state.bookings.find(b => b.id === state.rescheduleBookingId);
-        if (existing) {
-          existing.slot = state.selectedSlot;
-          existing.serviceName = service.name + (comment ? ` (${comment})` : '');
-          existing.price = service.price;
-          existing.status = 'Время перенесено';
-        }
-        state.rescheduleBookingId = null;
-        closeMasterModal();
-        renderBookings();
-        if (existing) syncBookingWithSupabase(existing);
-        showToast('Запись перенесена!', `${master.name} • Новое окно: ${state.selectedSlot}`, '🕒');
-        switchTab('bookings');
-        return;
-      }
-
-      const newBooking = {
-        id: 'b_' + Date.now(),
-        masterId: master.id,
-        masterName: master.name,
-        masterCategory: master.category,
-        serviceName: service.name + (comment ? ` (${comment})` : ''),
-        price: service.price,
-        slot: state.selectedSlot,
-        address: master.address,
-        status: 'Заявка отправлена'
-      };
-
-      state.bookings.unshift(newBooking);
-      triggerHaptic('success');
-      updateBadges();
-      closeMasterModal();
-      syncBookingWithSupabase(newBooking);
-      showToast('Запись оформлена!', `${master.name} • ${state.selectedSlot}`, '🎉');
-      switchTab('bookings');
     }
 
     function renderMasterModalContent() {
@@ -2502,243 +2245,309 @@
 
       const isFav = state.favorites.has(master.id);
       const selectedService = master.services.find(s => s.id === state.selectedServiceId) || master.services[0];
+      const defaultClientName = currentTgUser
+        ? [currentTgUser.first_name, currentTgUser.last_name].filter(Boolean).join(' ')
+        : '';
 
       const contentEl = document.getElementById('masterModalContent');
       const footerEl = document.getElementById('masterModalFooter');
+      if (!contentEl || !footerEl) return;
 
       contentEl.innerHTML = `
-        <!-- Шапка профиля мастера -->
-        <div class="flex items-start gap-3.5">
-          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${master.avatarBg} text-white font-bold text-lg flex items-center justify-center shrink-0 shadow-md">
-            ${master.initials}
+        <div class="flex items-start gap-3">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${master.avatarBg || 'from-rose-400 to-pink-600'} text-white font-bold text-xl flex items-center justify-center shrink-0">
+            ${master.initials || 'КБ'}
           </div>
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-1.5">
               <h2 class="text-base font-extrabold text-slate-900 truncate">${master.name}</h2>
-              ${master.verified ? '<span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-700 text-[10px] font-bold">Проверен</span>' : ''}
+              ${master.verified ? '<span class="w-4 h-4 rounded-full bg-sky-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0">✓</span>' : ''}
             </div>
             <p class="text-xs text-slate-500 mt-0.5">${master.title}</p>
-            <div class="flex flex-wrap items-center gap-2 mt-2 text-xs">
-              <span class="font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-lg">★ ${master.rating.toFixed(2)} (${master.reviewsCount})</span>
-              <span class="text-slate-500 font-medium">${master.experience}</span>
+            <div class="flex items-center gap-2 text-xs mt-1.5">
+              <span class="font-bold text-slate-900">★ ${Number(master.rating || 5).toFixed(2)}</span>
+              <span class="text-slate-400">(${master.reviewsCount || 1} отзывов)</span>
+              <span class="text-slate-300">•</span>
+              <span class="text-slate-600">${master.experience || 'Опытный мастер'}</span>
             </div>
           </div>
         </div>
 
-        <!-- О себе и локация -->
-        <div class="bg-slate-50 rounded-2xl p-3.5 space-y-2 text-xs">
-          <p class="text-slate-700 leading-relaxed">${master.bio}</p>
-          <div class="pt-2 border-t border-slate-200/70 flex flex-col gap-1 text-slate-600">
-            <div><span class="font-semibold text-slate-800">Район:</span> ${master.district} (${master.format})</div>
-            <div><span class="font-semibold text-slate-800">Адрес:</span> ${master.address}</div>
-            <div><span class="font-semibold text-slate-800">Telegram:</span> <span class="text-sky-600 font-medium">${master.tgHandle}</span></div>
-          </div>
+        <div class="bg-slate-50 rounded-2xl p-3 text-xs text-slate-600 space-y-1">
+          <div class="font-semibold text-slate-800">📍 ${master.district} район • ${master.format}</div>
+          <div>${master.address}</div>
         </div>
 
-        <!-- Вкладки внутри профиля: Услуги / Портфолио / Отзывы -->
-        <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
-          <button type="button" onclick="setModalInnerTab('services')" class="py-1.5 rounded-lg transition ${
-            state.modalInnerTab === 'services' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'
-          }">
+        <p class="text-xs text-slate-600 leading-relaxed">${master.bio}</p>
+
+        <!-- Внутренние табы карточки -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button type="button" onclick="setModalInnerTab('services')" class="py-1.5 rounded-lg text-xs font-bold transition ${state.modalInnerTab === 'services' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">
             Услуги (${master.services.length})
           </button>
-          <button type="button" onclick="setModalInnerTab('portfolio')" class="py-1.5 rounded-lg transition ${
-            state.modalInnerTab === 'portfolio' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'
-          }">
-            Портфолио (${master.portfolio.length})
+          <button type="button" onclick="setModalInnerTab('portfolio')" class="py-1.5 rounded-lg text-xs font-bold transition ${state.modalInnerTab === 'portfolio' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">
+            Работы (${(master.portfolio || []).length})
           </button>
-          <button type="button" onclick="setModalInnerTab('reviews')" class="py-1.5 rounded-lg transition ${
-            state.modalInnerTab === 'reviews' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'
-          }">
-            Отзывы (${master.reviewsCount})
+          <button type="button" onclick="setModalInnerTab('reviews')" class="py-1.5 rounded-lg text-xs font-bold transition ${state.modalInnerTab === 'reviews' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">
+            Отзывы (${(master.reviews || []).length})
           </button>
         </div>
 
-        <!-- Контент вкладки УСЛУГИ -->
         ${state.modalInnerTab === 'services' ? `
           <div class="space-y-2">
-            ${master.services.map(srv => {
-              const isSelected = srv.id === selectedService.id;
+            ${master.services.map(s => {
+              const isSel = selectedService && selectedService.id === s.id;
               return `
-                <button
-                  type="button"
-                  onclick="selectMasterService('${srv.id}')"
-                  class="w-full text-left p-3 rounded-2xl border transition flex items-center justify-between gap-3 ${
-                    isSelected
-                      ? 'border-rose-500 bg-rose-50/60 shadow-xs'
-                      : 'border-slate-200/80 bg-white hover:border-slate-300'
+                <div
+                  onclick="selectModalService('${s.id}')"
+                  class="p-3 rounded-2xl border cursor-pointer transition flex items-center justify-between gap-2 ${
+                    isSel ? 'border-rose-500 bg-rose-50/50' : 'border-slate-200/80 bg-white'
                   }"
                 >
                   <div class="min-w-0">
-                    <div class="text-xs font-bold text-slate-900">${srv.name}</div>
-                    <div class="text-[11px] text-slate-500 mt-0.5">⏱ ${formatDuration(srv.duration)}</div>
+                    <div class="text-xs font-bold text-slate-900">${s.name}</div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">⏱ ${s.duration} мин</div>
                   </div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <span class="text-xs font-extrabold text-slate-900">${formatPrice(srv.price)}</span>
-                    <span class="w-5 h-5 rounded-full flex items-center justify-center border ${
-                      isSelected ? 'border-rose-500 bg-rose-500 text-white text-[11px]' : 'border-slate-300'
-                    }">
-                      ${isSelected ? '✓' : ''}
-                    </span>
-                  </div>
-                </button>
+                  <div class="text-sm font-extrabold text-slate-900 shrink-0">${s.price} ₽</div>
+                </div>
               `;
             }).join('')}
           </div>
+
+          <div class="space-y-2 pt-1">
+            <div class="text-xs font-bold text-slate-800">Выберите свободное окошко:</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${(master.slots || [master.nextSlot]).map(slot => `
+                <button
+                  type="button"
+                  onclick="selectModalSlot('${slot}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                    state.selectedSlot === slot
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
+                  }"
+                >
+                  ${slot}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${state.bookingStepOpen ? `
+            <form id="confirmBookingForm" onsubmit="submitBooking(event)" class="bg-rose-50/70 border border-rose-200/80 rounded-2xl p-3.5 space-y-2.5">
+              <div class="text-xs font-bold text-rose-950">Подтверждение записи • ${state.selectedSlot}</div>
+              <div class="grid grid-cols-1 gap-2">
+                <input
+                  name="clientName"
+                  type="text"
+                  value="${defaultClientName}"
+                  placeholder="Ваше имя"
+                  class="w-full bg-white rounded-xl px-3 py-2 text-xs font-medium border border-rose-200/80 outline-none focus:ring-2 focus:ring-rose-400"
+                />
+                <input
+                  name="comment"
+                  type="text"
+                  placeholder="Пожелания мастеру (необязательно)"
+                  class="w-full bg-white rounded-xl px-3 py-2 text-xs border border-rose-200/80 outline-none focus:ring-2 focus:ring-rose-400"
+                />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs shadow-sm transition">
+                Подтвердить запись (${selectedService ? selectedService.price : master.priceFrom} ₽)
+              </button>
+            </form>
+          ` : ''}
         ` : ''}
 
-        <!-- Контент вкладки ПОРТФОЛИО -->
         ${state.modalInnerTab === 'portfolio' ? `
           <div class="grid grid-cols-2 gap-2.5">
-            ${master.portfolio.map(item => item.imageUrl ? `
-              <div class="h-36 rounded-2xl relative overflow-hidden border border-black/5 bg-slate-100">
-                <img src="${item.imageUrl}" alt="${item.title}" class="w-full h-full object-cover" />
-                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-2.5">
-                  <span class="inline-block text-[9px] font-bold bg-white/90 text-slate-800 px-1.5 py-0.5 rounded-md mb-1">${item.tag}</span>
-                  <div class="text-[11px] font-semibold text-white leading-snug line-clamp-2">${item.title}</div>
-                </div>
-              </div>
-            ` : `
-              <div class="h-32 rounded-2xl bg-gradient-to-br ${item.gradient} p-3 flex flex-col justify-between border border-black/5">
-                <span class="self-start text-[10px] font-bold bg-white/85 text-slate-800 px-2 py-0.5 rounded-lg">${item.tag}</span>
-                <div class="text-xs font-semibold text-slate-800 leading-snug">${item.title}</div>
+            ${(master.portfolio || []).map(p => `
+              <div class="rounded-2xl overflow-hidden border border-slate-100 bg-slate-50">
+                ${p.imageUrl ? `
+                  <img src="${p.imageUrl}" alt="${p.title}" class="w-full h-32 object-cover" />
+                ` : `
+                  <div class="w-full h-32 bg-gradient-to-br ${p.gradient || 'from-rose-100 to-amber-100'} flex items-center justify-center p-3 text-center">
+                    <span class="text-[11px] font-bold text-slate-700">${p.tag || 'Работа мастера'}</span>
+                  </div>
+                `}
+                <div class="p-2 text-[11px] font-medium text-slate-700 truncate">${p.title}</div>
               </div>
             `).join('')}
           </div>
         ` : ''}
 
-        <!-- Контент вкладки ОТЗЫВЫ -->
         ${state.modalInnerTab === 'reviews' ? `
-          <div class="space-y-2">
-            ${master.reviews.map(rev => `
-              <div class="bg-slate-50 rounded-2xl p-3 text-xs space-y-1">
-                <div class="flex items-center justify-between">
-                  <span class="font-bold text-slate-800">${rev.author}</span>
-                  <span class="text-[11px] text-slate-400">${rev.date} • ★ ${rev.rating}</span>
+          <div class="space-y-2.5">
+            ${(master.reviews || []).length === 0
+              ? '<div class="text-xs text-slate-400 text-center py-6">Пока нет отзывов — станьте первым клиентом!</div>'
+              : (master.reviews || []).map(r => `
+                <div class="bg-slate-50 rounded-2xl p-3 space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-900">${r.author}</span>
+                    <span class="text-[11px] text-slate-400">${r.date}</span>
+                  </div>
+                  <div class="text-amber-500 text-xs">${'★'.repeat(r.rating || 5)}</div>
+                  <p class="text-xs text-slate-600 leading-relaxed">${r.text}</p>
                 </div>
-                <p class="text-slate-600 leading-relaxed">${rev.text}</p>
-              </div>
-            `).join('')}
+              `).join('')
+            }
           </div>
-        ` : ''}
-
-        <!-- Выбор времени и форма подтверждения (если нажата кнопка «Записаться») -->
-        ${state.bookingStepOpen ? `
-          <form onsubmit="confirmBookingSubmit(event)" class="bg-rose-50/70 border border-rose-200 rounded-2xl p-3.5 space-y-3">
-            <div class="flex items-center justify-between">
-              <h4 class="text-xs font-extrabold text-rose-900 uppercase tracking-wide">
-                ${state.rescheduleBookingId ? 'Выберите новое время' : 'Выбор окошка и запись'}
-              </h4>
-              <button type="button" onclick="toggleBookingStep(false)" class="text-xs text-slate-500 hover:text-slate-700">Свернуть</button>
-            </div>
-
-            <div>
-              <div class="text-[11px] font-semibold text-slate-700 mb-1.5">Свободные слоты:</div>
-              <div class="flex flex-wrap gap-1.5">
-                ${master.slots.map(slot => `
-                  <button
-                    type="button"
-                    onclick="selectMasterSlot('${slot}')"
-                    class="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition ${
-                      state.selectedSlot === slot
-                        ? 'bg-rose-500 text-white shadow-xs'
-                        : 'bg-white text-slate-700 border border-slate-200'
-                    }"
-                  >
-                    ${slot}
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 gap-2">
-              <input
-                name="clientName"
-                type="text"
-                value="Алина (Telegram)"
-                placeholder="Ваше имя"
-                class="w-full bg-white rounded-xl px-3 py-2 text-xs font-medium border border-rose-200/80 outline-none focus:ring-2 focus:ring-rose-400"
-              />
-              <input
-                name="comment"
-                type="text"
-                placeholder="Пожелания мастеру (необязательно)"
-                class="w-full bg-white rounded-xl px-3 py-2 text-xs border border-rose-200/80 outline-none focus:ring-2 focus:ring-rose-400"
-              />
-            </div>
-
-            <button type="submit" class="w-full py-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs shadow-md shadow-rose-500/20 active:scale-[0.99] transition">
-              ${state.rescheduleBookingId ? `Сохранить новое время • ${state.selectedSlot}` : `Подтвердить запись • ${formatPrice(selectedService.price)}`}
-            </button>
-          </form>
         ` : ''}
       `;
 
-      // Футер модального окна
+      const cleanHandle = (master.tgHandle || '').replace('@', '').trim();
       footerEl.innerHTML = `
         <button
           type="button"
-          onclick="toggleFavorite('${master.id}')"
-          aria-label="В избранное"
-          class="w-11 h-11 rounded-2xl border border-slate-200 flex items-center justify-center text-lg hover:bg-rose-50 transition shrink-0"
+          onclick="toggleFavorite('${master.id}', event)"
+          class="w-11 h-11 rounded-2xl bg-slate-100 flex items-center justify-center text-lg shrink-0"
         >
           ${isFav ? '❤️' : '🤍'}
         </button>
 
-        <button
-          type="button"
-          onclick="showToast('Открываем чат в Telegram', 'Переход в диалог с ${master.tgHandle}', '💬')"
-          class="px-3.5 h-11 rounded-2xl bg-sky-50 text-sky-700 font-bold text-xs border border-sky-200/80 hover:bg-sky-100 transition shrink-0"
-        >
-          Чат TG
-        </button>
+        ${cleanHandle ? `
+          <a
+            href="https://t.me/${cleanHandle}"
+            target="_blank"
+            rel="noopener"
+            class="px-3.5 py-3 rounded-2xl bg-sky-50 text-sky-700 font-bold text-xs shrink-0"
+          >
+            Чат TG
+          </a>
+        ` : ''}
 
         <button
           type="button"
-          onclick="toggleBookingStep(true)"
-          class="flex-1 h-11 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs shadow-lg shadow-rose-500/25 active:scale-[0.99] transition px-3"
+          onclick="toggleBookingFormInModal()"
+          class="flex-1 py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs shadow-md shadow-rose-500/20 transition"
         >
-          Записаться • ${formatPrice(selectedService.price)}
+          ${state.bookingStepOpen ? 'Скрыть форму' : `Записаться • ${selectedService ? selectedService.price : master.priceFrom} ₽`}
         </button>
       `;
     }
 
+    function submitBooking(event) {
+      event.preventDefault();
+      const master = mastersData.find(m => m.id === state.selectedMasterId);
+      if (!master) return;
+
+      const selectedService = master.services.find(s => s.id === state.selectedServiceId) || master.services[0];
+      const form = event.target;
+      const clientName = form.clientName.value.trim();
+      const comment = form.comment.value.trim();
+
+      const newBooking = {
+        id: 'bk_' + Date.now(),
+        masterId: master.id,
+        masterName: master.name,
+        serviceName: selectedService ? selectedService.name : master.title,
+        price: selectedService ? selectedService.price : master.priceFrom,
+        slot: state.selectedSlot || master.nextSlot,
+        address: master.address,
+        clientName,
+        comment,
+        status: 'Заявка отправлена'
+      };
+
+      state.bookings.unshift(newBooking);
+      updateBadges();
+      syncBookingWithSupabase(newBooking);
+      closeMasterModal();
+      switchTab('bookings');
+      showToast('Вы записаны!', `${master.name} • ${newBooking.slot}`, '📅');
+    }
+
     // =========================================================================
-    // ПОШАГОВАЯ АНКЕТА «СТАТЬ МАСТЕРОМ» (2 ШАГА + СТАТУС МОДЕРАЦИИ)
+    // ПОШАГОВАЯ АНКЕТА РЕГИСТРАЦИИ МАСТЕРА (WIZARD)
     // =========================================================================
     function openBecomeMasterModal() {
-      triggerHaptic('impact');
-      goWizardStep(1);
-      resetWizardServices();
       state.wizardUploadedPhotos = [];
-      renderWizardPhotosPreview();
+      const preview = document.getElementById('wizardPhotosPreview');
+      const countEl = document.getElementById('wizardPhotosCount');
+      if (preview) {
+        preview.innerHTML = '';
+        preview.classList.add('hidden');
+      }
+      if (countEl) countEl.textContent = '0 / 6';
+
+      const container = document.getElementById('wizardServicesContainer');
+      if (container && container.children.length === 0) {
+        addWizardServiceRow();
+      }
+
+      goWizardStep(1);
       document.getElementById('becomeMasterBackdrop').classList.remove('hidden');
       syncTelegramBackButton();
     }
 
-    function compressAndReadImage(file) {
-      return new Promise((resolve) => {
+    function goWizardStep(step) {
+      const step1 = document.getElementById('wizardStep1');
+      const step2 = document.getElementById('wizardStep2');
+      const subtitle = document.getElementById('wizardStepSubtitle');
+      if (!step1 || !step2) return;
+
+      if (step === 2) {
+        const form = document.getElementById('becomeMasterForm');
+        if (!form.name.value.trim() || !form.title.value.trim() || !form.address.value.trim()) {
+          showToast('Заполните поля', 'Укажите имя, специализацию и адрес', '⚠️');
+          return;
+        }
+        step1.classList.add('hidden');
+        step2.classList.remove('hidden');
+        if (subtitle) subtitle.textContent = 'Шаг 2 из 2 • Услуги и фото работ';
+      } else {
+        step2.classList.add('hidden');
+        step1.classList.remove('hidden');
+        if (subtitle) subtitle.textContent = 'Шаг 1 из 2 • Профиль и локация';
+      }
+    }
+
+    function addWizardServiceRow() {
+      const container = document.getElementById('wizardServicesContainer');
+      if (!container) return;
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-12 gap-2 items-center';
+      row.innerHTML = `
+        <input required name="serviceName[]" type="text" placeholder="Название услуги" class="col-span-7 bg-slate-100 rounded-xl px-3 py-2 text-xs outline-none focus:bg-white focus:ring-2 focus:ring-rose-400" />
+        <input required name="servicePrice[]" type="number" min="100" step="50" placeholder="Цена ₽" class="col-span-4 bg-slate-100 rounded-xl px-2.5 py-2 text-xs font-bold outline-none focus:bg-white focus:ring-2 focus:ring-rose-400" />
+        <button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-slate-400 hover:text-rose-500 text-xs font-bold">✕</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function handleWizardPhotosUpload(event) {
+      const files = Array.from(event.target.files || []).slice(0, 6);
+      const preview = document.getElementById('wizardPhotosPreview');
+      const countEl = document.getElementById('wizardPhotosCount');
+      state.wizardUploadedPhotos = [];
+
+      if (files.length === 0) return;
+
+      files.forEach(file => {
         const reader = new FileReader();
         reader.onload = (ev) => {
           const img = new Image();
           img.onload = () => {
-            const maxDim = 900;
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) {
-                h = Math.round((h * maxDim) / w);
-                w = maxDim;
-              } else {
-                w = Math.round((w * maxDim) / h);
-                h = maxDim;
-              }
-            }
             const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', 0.8));
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const compressed = canvas.toDataURL('image/jpeg', 0.78);
+            state.wizardUploadedPhotos.push({
+              title: 'Работа мастера',
+              imageUrl: compressed,
+              tag: 'Портфолио'
+            });
+
+            if (countEl) countEl.textContent = `${state.wizardUploadedPhotos.length} / 6`;
+            if (preview) {
+              preview.classList.remove('hidden');
+              preview.innerHTML = state.wizardUploadedPhotos.map(p => `
+                <img src="${p.imageUrl}" class="w-full h-20 object-cover rounded-xl border border-slate-200" />
+              `).join('');
+            }
           };
           img.src = ev.target.result;
         };
@@ -2746,191 +2555,64 @@
       });
     }
 
-    async function handleWizardPhotosUpload(event) {
-      const files = Array.from(event.target.files || []);
-      if (!files.length) return;
-      const slotsLeft = 6 - state.wizardUploadedPhotos.length;
-      const toProcess = files.slice(0, slotsLeft);
-
-      for (const file of toProcess) {
-        const dataUrl = await compressAndReadImage(file);
-        state.wizardUploadedPhotos.push({
-          title: file.name.replace(/\.[^/.]+$/, '') || 'Работа мастера',
-          imageUrl: dataUrl,
-          tag: 'Портфолио'
-        });
-      }
-      event.target.value = '';
-      renderWizardPhotosPreview();
-      showToast('Фото добавлены', `Загружено фото: ${state.wizardUploadedPhotos.length} из 6`, '📸');
-    }
-
-    function removeWizardPhoto(index) {
-      state.wizardUploadedPhotos.splice(index, 1);
-      renderWizardPhotosPreview();
-    }
-
-    function renderWizardPhotosPreview() {
-      const previewEl = document.getElementById('wizardPhotosPreview');
-      const countEl = document.getElementById('wizardPhotosCount');
-      if (!previewEl || !countEl) return;
-
-      countEl.textContent = `${state.wizardUploadedPhotos.length} / 6`;
-      if (state.wizardUploadedPhotos.length === 0) {
-        previewEl.classList.add('hidden');
-        previewEl.innerHTML = '';
-        return;
-      }
-
-      previewEl.classList.remove('hidden');
-      previewEl.innerHTML = state.wizardUploadedPhotos.map((p, idx) => `
-        <div class="relative h-20 rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
-          <img src="${p.imageUrl}" alt="Фото работы" class="w-full h-full object-cover" />
-          <button type="button" onclick="removeWizardPhoto(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/65 text-white text-[10px] flex items-center justify-center">✕</button>
-        </div>
-      `).join('');
-    }
-
-    function goWizardStep(step) {
-      const s1 = document.getElementById('wizardStep1');
-      const s2 = document.getElementById('wizardStep2');
-      const sub = document.getElementById('wizardStepSubtitle');
-
-      if (step === 2) {
-        const form = document.getElementById('becomeMasterForm');
-        if (!form.name.value.trim() || !form.title.value.trim() || !form.address.value.trim()) {
-          showToast('Заполните поля', 'Укажите имя, специализацию и адрес в Казани', '⚠️');
-          return;
-        }
-        s1.classList.add('hidden');
-        s2.classList.remove('hidden');
-        sub.textContent = 'Шаг 2 из 2 • Услуги, прайс и описание';
-      } else {
-        s2.classList.add('hidden');
-        s1.classList.remove('hidden');
-        sub.textContent = 'Шаг 1 из 2 • Профиль и локация';
-      }
-    }
-
-    function resetWizardServices() {
-      const container = document.getElementById('wizardServicesContainer');
-      container.innerHTML = '';
-      addWizardServiceRow('Базовая процедура / комплекс', 60, 1500);
-      addWizardServiceRow('Расширенный уход / дизайн', 90, 2200);
-    }
-
-    function addWizardServiceRow(defaultName = '', defaultDur = 60, defaultPrice = 1500) {
-      const container = document.getElementById('wizardServicesContainer');
-      const row = document.createElement('div');
-      row.className = 'wizard-srv-row bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 space-y-2';
-      row.innerHTML = `
-        <input type="text" placeholder="Название услуги *" value="${defaultName}" class="srv-name w-full bg-white rounded-lg px-2.5 py-1.5 text-xs font-medium border border-slate-200 outline-none focus:border-rose-400" />
-        <div class="grid grid-cols-2 gap-2">
-          <div class="flex items-center bg-white rounded-lg px-2.5 py-1.5 border border-slate-200">
-            <span class="text-[11px] text-slate-400 mr-1.5">Мин:</span>
-            <input type="number" min="15" step="15" value="${defaultDur}" class="srv-dur w-full text-xs font-semibold outline-none" />
-          </div>
-          <div class="flex items-center bg-white rounded-lg px-2.5 py-1.5 border border-slate-200">
-            <span class="text-[11px] text-slate-400 mr-1.5">₽:</span>
-            <input type="number" min="200" step="100" value="${defaultPrice}" class="srv-price w-full text-xs font-semibold outline-none" />
-          </div>
-        </div>
-      `;
-      container.appendChild(row);
-    }
-
     function initBecomeMasterForm() {
-      const openBtn = document.getElementById('openBecomeMasterBtn');
-      const closeBtn = document.getElementById('closeBecomeMasterBtn');
-      const backdrop = document.getElementById('becomeMasterBackdrop');
       const form = document.getElementById('becomeMasterForm');
-
-      openBtn.addEventListener('click', openBecomeMasterModal);
-      closeBtn.addEventListener('click', () => {
-        backdrop.classList.add('hidden');
-        syncTelegramBackButton();
-      });
-      backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) {
-          backdrop.classList.add('hidden');
-          syncTelegramBackButton();
-        }
-      });
+      const backdrop = document.getElementById('becomeMasterBackdrop');
+      if (!form) return;
 
       form.addEventListener('submit', (e) => {
         e.preventDefault();
-        const fd = new FormData(form);
-        const name = fd.get('name').toString().trim();
-        const title = fd.get('title').toString().trim();
-        const category = fd.get('category').toString();
-        const district = fd.get('district').toString();
-        const format = fd.get('format').toString();
-        const experience = fd.get('experience').toString().trim() || 'Опыт от 2 лет';
-        const address = fd.get('address').toString().trim();
-        const bio = fd.get('bio').toString().trim() || 'Сертифицированный специалист в Казани. Запись через Telegram Mini App.';
+        const names = Array.from(form.querySelectorAll('input[name="serviceName[]"]')).map(i => i.value.trim());
+        const prices = Array.from(form.querySelectorAll('input[name="servicePrice[]"]')).map(i => Number(i.value) || 1000);
 
-        const parsedServices = [];
-        document.querySelectorAll('.wizard-srv-row').forEach((row, idx) => {
-          const sName = row.querySelector('.srv-name').value.trim();
-          const sDur = Number(row.querySelector('.srv-dur').value) || 60;
-          const sPrice = Number(row.querySelector('.srv-price').value) || 1500;
-          if (sName) {
-            parsedServices.push({
-              id: 's_custom_' + idx + '_' + Date.now(),
-              name: sName,
-              duration: sDur,
-              price: sPrice
-            });
-          }
-        });
+        const services = names
+          .map((n, idx) => ({ id: 'srv_' + idx, name: n, duration: 60, price: prices[idx] }))
+          .filter(s => s.name);
 
-        if (parsedServices.length === 0) {
-          showToast('Добавьте услугу', 'Укажите хотя бы одну позицию в прайс-листе', '⚠️');
+        if (services.length === 0) {
+          showToast('Добавьте услугу', 'Укажите хотя бы одну услугу и цену', '⚠️');
           return;
         }
 
-        const minPrice = Math.min(...parsedServices.map(s => s.price));
-        const parts = name.split(' ');
-        const initials = ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase();
-        const isModelCall = Boolean(fd.get('isModelCall'));
-        const finalPortfolio = state.wizardUploadedPhotos.length > 0
-          ? [...state.wizardUploadedPhotos]
-          : [
-              { title: parsedServices[0].name, gradient: 'from-rose-200 via-pink-100 to-amber-100', tag: 'Топ-услуга' },
-              { title: 'Индивидуальный подбор', gradient: 'from-sky-100 via-indigo-100 to-purple-100', tag: 'Казань' },
-              { title: 'Премиум материалы', gradient: 'from-emerald-100 via-teal-100 to-cyan-100', tag: 'Качество' }
-            ];
+        const fullName = form.name.value.trim();
+        const initials = fullName
+          .split(' ')
+          .filter(Boolean)
+          .slice(0, 2)
+          .map(w => w[0].toUpperCase())
+          .join('') || 'КБ';
 
+        const minPrice = Math.min(...services.map(s => s.price));
         const newMaster = {
           id: 'm_' + Date.now(),
-          name,
-          title,
-          category,
-          district,
-          address,
-          format,
+          ownerTgId: currentUserId ? String(currentUserId) : 'guest',
+          name: fullName,
+          title: form.title.value.trim(),
+          category: form.category.value,
+          district: form.district.value,
+          address: form.address.value.trim(),
+          format: form.format.value,
           rating: 5.0,
           reviewsCount: 1,
-          experience,
+          experience: form.experience.value.trim() || 'Опытный специалист',
           priceFrom: minPrice,
           nextSlot: 'Завтра, 12:00',
-          tgHandle: tgApp?.initDataUnsafe?.user?.username ? '@' + tgApp.initDataUnsafe.user.username : '@master_kzn',
-          avatarBg: 'from-rose-500 to-amber-500',
-          initials: initials || 'КБ',
-          verified: true,
+          tgHandle: currentTgUser?.username ? `@${currentTgUser.username}` : '',
+          avatarBg: 'from-rose-500 to-fuchsia-600',
+          initials,
+          verified: false,
           isTop: false,
-          isModelCall,
-          modelOfferText: isModelCall ? `Ищу модель • от ${formatPrice(minPrice)}` : '',
-          activeUntil: '31.12.2026',
+          isModelCall: form.isModelCall.checked,
+          modelOfferText: form.isModelCall.checked ? `Ищу модель • ${services[0].name} за ${minPrice} ₽` : '',
           isPaused: false,
           status: 'pending',
-          bio,
-          portfolio: finalPortfolio,
-          services: parsedServices,
-          slots: ['Завтра, 12:00', 'Завтра, 15:30', 'Пт, 11:00'],
-          reviews: [
-            { author: 'Модератор Kazan Beauty', date: 'Только что', rating: 5, text: 'Анкета создана и ожидает проверки.' }
-          ]
+          bio: form.bio.value.trim() || 'Сертифицированный мастер в Казани. Запись через Telegram Mini App.',
+          portfolio: state.wizardUploadedPhotos.length > 0
+            ? state.wizardUploadedPhotos
+            : [{ title: services[0].name, gradient: 'from-rose-100 via-pink-100 to-amber-100', tag: form.category.value }],
+          services,
+          slots: ['Завтра, 12:00', 'Завтра, 15:00', 'Завтра, 18:00'],
+          reviews: []
         };
 
         state.myCabinetMasters.unshift(newMaster);
@@ -2941,12 +2623,12 @@
         backdrop.classList.add('hidden');
         syncTelegramBackButton();
         switchTab('cabinet');
-        showToast('Отправлено на модерацию!', 'Вы можете одобрить анкету в кабинете для теста', '⏳');
+        showToast('Анкета отправлена!', 'Заявка передана модератору на проверку', '⏳');
       });
     }
 
     // =========================================================================
-    // ИНИЦИАЛИЗАЦИЯ СОБЫТИЙ
+    // ТОЧКА ВХОДА ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
     // =========================================================================
     document.addEventListener('DOMContentLoaded', async () => {
       applyTelegramThemeAndChrome();
@@ -2956,98 +2638,22 @@
       if (idBadge) {
         idBadge.textContent = currentUserId
           ? `Telegram ID: ${currentUserId}`
-          : 'Демо-режим (вне Telegram)';
+          : 'Гостевой вход';
       }
 
       renderCategories();
       renderCatalog();
+      renderAdminPanel();
       updateBadges();
       initBecomeMasterForm();
 
-      // Поиск
-      const searchInput = document.getElementById('searchInput');
-      const clearSearchBtn = document.getElementById('clearSearchBtn');
-
-      searchInput.addEventListener('input', (e) => {
-        state.search = e.target.value;
-        clearSearchBtn.classList.toggle('hidden', !state.search);
-        renderCatalog();
-      });
-
-      clearSearchBtn.addEventListener('click', () => {
-        state.search = '';
-        searchInput.value = '';
-        clearSearchBtn.classList.add('hidden');
-        renderCatalog();
-      });
-
-      // Фильтры района, формата, сортировки
-      document.getElementById('districtSelect').addEventListener('change', (e) => {
-        state.district = e.target.value;
-        renderCatalog();
-      });
-
-      document.getElementById('formatSelect').addEventListener('change', (e) => {
-        state.format = e.target.value;
-        renderCatalog();
-      });
-
-      document.getElementById('sortSelect').addEventListener('change', (e) => {
-        state.sort = e.target.value;
-        renderCatalog();
-      });
-
-      // Кнопка сброса фильтров
-      document.getElementById('resetFiltersBtn').addEventListener('click', () => {
-        state.category = 'all';
-        state.subservice = '';
-        state.district = 'all';
-        state.format = 'all';
-        state.onlyModels = false;
-        state.search = '';
-        searchInput.value = '';
-        clearSearchBtn.classList.add('hidden');
-        document.getElementById('districtSelect').value = 'all';
-        document.getElementById('formatSelect').value = 'all';
-        const hotBtn = document.getElementById('hotModelsFilterBtn');
-        if (hotBtn) {
-          hotBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/80 hover:bg-amber-100 transition active:scale-95';
-        }
-        renderCategories();
-        renderCatalog();
-      });
-
-      // Поддержка прямых диплинков из постов канала (?startapp=master_m1)
       const startParam = tgApp?.initDataUnsafe?.start_param || new URLSearchParams(window.location.search).get('startapp');
       if (startParam && startParam.startsWith('master_')) {
         const targetId = startParam.replace('master_', '');
-        setTimeout(() => openMasterModal(targetId), 150);
-      }
-
-      // Нижняя навигация
-      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-
-      // Закрытие карточки мастера
-      document.getElementById('closeMasterModalBtn').addEventListener('click', closeMasterModal);
-      document.getElementById('masterModalBackdrop').addEventListener('click', (e) => {
-        if (e.target.id === 'masterModalBackdrop') closeMasterModal();
-      });
-
-      // Закрытие модального окна редактирования объявления
-      document.getElementById('editMasterBackdrop').addEventListener('click', (e) => {
-        if (e.target.id === 'editMasterBackdrop') closeEditMasterModal();
-      });
-
-      // Имитация системной кнопки «Закрыть» Telegram Mini App
-      document.getElementById('tmaCloseBtn').addEventListener('click', () => {
-        if (tgApp && isRealTelegramClient) {
-          tgApp.close();
-          return;
+        if (mastersData.some(m => m.id === targetId)) {
+          openMasterModal(targetId);
         }
-        showToast('Telegram Mini App', 'В реальном Telegram здесь сворачивается окно бота', '📱');
-      });
+      }
     });
   </script>
 </body>
