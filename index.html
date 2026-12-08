@@ -2680,76 +2680,75 @@
       {
         id: 'pd4',
         name: 'Подолог-эксперт (Тельмана)',
-    async function bulkSeedAllMastersToSupabase(btnEl) {
-      saveStateToLocal();
-      supabaseClient = getActiveSupabaseClient();
-      if (!supabaseClient) {
-        showToast('Нет подключения к Supabase', 'Проверьте библиотеку Supabase или ключ', '⚠️');
-        return;
+        title: 'Подология, медицинский педикюр и ортониксия в центре',
+        category: 'Подология',
+        district: 'Вахитовский',
+        address: 'ул. Тельмана, 15 (Центр / Фуксовский сад)',
+        phone: '+7 (917) 265-44-10',
+        format: 'В студии',
+        rating: 4.90,
+        reviewsCount: 28,
+        experience: '8 лет в Казани',
+        priceFrom: 2100,
+        nextSlot: 'Завтра, 11:30',
+        tgHandle: '',
+        avatarBg: 'from-stone-700 to-rose-700',
+        initials: 'ПЭ',
+        verified: true,
+        isTop: false,
+        isFreeToday: false,
+        isModelCall: false,
+        isPaused: false,
+        status: 'approved',
+        bio: 'Приём подолога с медицинским образованием в Вахитовском районе. Коррекция деформации ногтей скобами 3ТО и титановой нитью, диабетическая стопа.',
+        portfolio: [
+          { title: 'Установка скобы 3ТО и протезирование ногтевой пластины', gradient: 'from-rose-100 via-stone-200 to-pink-50', tag: 'Коррекция ногтя' }
+        ],
+        services: [
+          { id: 's1', name: 'Парамедицинский педикюр + консультация', duration: 75, price: 2600 },
+          { id: 's2', name: 'Коррекция вросшего ногтя (титановая нить)', duration: 45, price: 2400 }
+        ],
+        slots: ['Завтра, 11:30', 'Завтра, 16:00', 'Пт, 10:30'],
+        reviews: [
+          { author: 'Ирина М.', date: '6 дней назад', rating: 5, text: 'Грамотный специалист, всё подробно объяснила и помогла без боли.' }
+        ]
+      },
+      {
+        id: 'pd5',
+        name: 'Центр подологии и косметологии (Камалеева)',
+        title: 'Подология, уход за стопами и ногтями • ЖК 21 Век',
+        category: 'Подология',
+        district: 'Советский',
+        address: 'пр. Альберта Камалеева, 32Б (ЖК 21 Век)',
+        phone: '+7 (843) 212-30-90',
+        format: 'В студии',
+        rating: 4.90,
+        reviewsCount: 34,
+        experience: '7 лет в Казани',
+        priceFrom: 2000,
+        nextSlot: 'Сегодня, 18:30',
+        tgHandle: '',
+        avatarBg: 'from-rose-400 to-amber-600',
+        initials: 'ЦП',
+        verified: true,
+        isTop: false,
+        isFreeToday: true,
+        isModelCall: false,
+        isPaused: false,
+        status: 'approved',
+        bio: 'Современный центр подологии в ЖК «21 Век». Аппаратный медицинский педикюр, бережная обработка стоп и восстановление ногтей.',
+        portfolio: [
+          { title: 'Аппаратный медицинский педикюр в ЖК 21 Век', gradient: 'from-amber-100 via-rose-50 to-stone-100', tag: 'Парамедицинский педикюр' }
+        ],
+        services: [
+          { id: 's1', name: 'Парамедицинский педикюр (полная стопа)', duration: 75, price: 2500 },
+          { id: 's2', name: 'Обработка проблемного ногтя / мозоли', duration: 45, price: 2000 }
+        ],
+        slots: ['Сегодня, 18:30', 'Завтра, 10:00', 'Завтра, 14:30'],
+        reviews: [
+          { author: 'Регина В.', date: '3 дня назад', rating: 5, text: 'Очень чисто, современное оборудование и вежливый персонал.' }
+        ]
       }
-
-      const targetBtn = btnEl || event?.currentTarget;
-      const prevText = targetBtn ? targetBtn.textContent : '☁️ В облако (50)';
-      if (targetBtn) {
-        targetBtn.disabled = true;
-        targetBtn.textContent = '⏳ Загрузка...';
-      }
-
-      showToast('Отправка в Supabase...', `Загружаем ${mastersData.length} мастеров в облако`, '☁️');
-      try {
-        const rows = mastersData.map(m => ({
-          id: m.id,
-          owner_tg_id: currentUserId ? String(currentUserId) : 'admin_seed',
-          status: m.status || 'approved',
-          payload: m
-        }));
-        const { error } = await supabaseClient.from('masters').upsert(rows);
-        if (error) throw error;
-        showToast('🎉 Все 50 мастеров в облаке!', 'Обновите Table Editor в Supabase — таблица masters заполнена', '✅');
-      } catch (err) {
-        const errMsg = err?.message || String(err);
-        console.error('Supabase bulk seed error:', err);
-        if (errMsg.toLowerCase().includes('jwt') || errMsg.toLowerCase().includes('api key')) {
-          showToast('Неверный Anon Key Supabase', 'Вставьте ключ из Settings → API в админке ниже', '🔑');
-          openSupabaseKeyBox();
-        } else if (errMsg.toLowerCase().includes('does not exist') || errMsg.toLowerCase().includes('relation')) {
-          showToast('Таблица masters не создана', 'Сначала выполните SQL-скрипт в SQL Editor Supabase', '🗄️');
-        } else {
-          showToast('Ошибка Supabase', errMsg.slice(0, 75), '⚠️');
-        }
-      } finally {
-        if (targetBtn) {
-          targetBtn.disabled = false;
-          targetBtn.textContent = prevText;
-        }
-      }
-    }
-
-    function openSupabaseKeyBox() {
-      const adminList = document.getElementById('adminMastersList');
-      if (!adminList || document.getElementById('sbKeyHelperBox')) return;
-      const box = document.createElement('div');
-      box.id = 'sbKeyHelperBox';
-      box.className = 'bg-amber-50 border border-amber-300 rounded-2xl p-3 space-y-2';
-      box.innerHTML = `
-        <div class="text-xs font-extrabold text-amber-900">🔑 Укажите ваш актуальный Supabase Anon Key</div>
-        <div class="text-[11px] text-amber-800">Возьмите его в Supabase → Project Settings → API → <b>anon public</b>:</div>
-        <input id="customSbKeyInput" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full bg-white text-xs text-stone-900 rounded-xl px-3 py-2 border border-amber-200 outline-none" />
-        <button type="button" onclick="saveCustomSbKeyAndRetry()" class="w-full py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold">
-          Сохранить ключ и залить 50 мастеров в облако
-        </button>
-      `;
-      adminList.parentElement.insertBefore(box, adminList);
-    }
-
-    function saveCustomSbKeyAndRetry() {
-      const val = (document.getElementById('customSbKeyInput')?.value || '').trim();
-      if (!val) return;
-      localStorage.setItem('kazan_beauty_custom_sb_key', val);
-      supabaseClient = getActiveSupabaseClient();
-      document.getElementById('sbKeyHelperBox')?.remove();
-      bulkSeedAllMastersToSupabase();
-    }
     ];
 
     // =========================================================================
@@ -2882,13 +2881,22 @@
       }
     }
 
-    async function bulkSeedAllMastersToSupabase() {
+    async function bulkSeedAllMastersToSupabase(btnEl) {
       saveStateToLocal();
+      supabaseClient = getActiveSupabaseClient();
       if (!supabaseClient) {
-        showToast('Сохранено локально!', `В каталоге сейчас ${mastersData.length} реальных мастеров Казани`, '✅');
+        showToast('Нет подключения к Supabase', 'Проверьте библиотеку Supabase или ключ', '⚠️');
         return;
       }
-      showToast('Загрузка в облако...', `Отправляем ${mastersData.length} анкет в Supabase`, '☁️');
+
+      const targetBtn = btnEl || (typeof event !== 'undefined' ? event?.currentTarget : null);
+      const prevText = targetBtn ? targetBtn.textContent : '☁️ В облако (50)';
+      if (targetBtn) {
+        targetBtn.disabled = true;
+        targetBtn.textContent = '⏳ Загрузка...';
+      }
+
+      showToast('Отправка в Supabase...', `Загружаем ${mastersData.length} мастеров в облако`, '☁️');
       try {
         const rows = mastersData.map(m => ({
           id: m.id,
@@ -2898,11 +2906,50 @@
         }));
         const { error } = await supabaseClient.from('masters').upsert(rows);
         if (error) throw error;
-        showToast('Все 50 мастеров в облаке!', 'База успешно синхронизирована для всех пользователей', '🎉');
+        showToast('🎉 Все 50 мастеров в облаке!', 'Обновите Table Editor в Supabase — таблица masters заполнена', '✅');
       } catch (err) {
-        console.warn('Bulk seed error:', err);
-        showToast('Сохранено в браузере', 'Проверьте права таблицы masters в Supabase', '⚠️');
+        const errMsg = err?.message || String(err);
+        console.error('Supabase bulk seed error:', err);
+        if (errMsg.toLowerCase().includes('jwt') || errMsg.toLowerCase().includes('api key')) {
+          showToast('Неверный Anon Key Supabase', 'Вставьте ключ из Settings → API в админке ниже', '🔑');
+          openSupabaseKeyBox();
+        } else if (errMsg.toLowerCase().includes('does not exist') || errMsg.toLowerCase().includes('relation')) {
+          showToast('Таблица masters не создана', 'Сначала выполните SQL-скрипт в SQL Editor Supabase', '🗄️');
+        } else {
+          showToast('Ошибка Supabase', errMsg.slice(0, 75), '⚠️');
+        }
+      } finally {
+        if (targetBtn) {
+          targetBtn.disabled = false;
+          targetBtn.textContent = prevText;
+        }
       }
+    }
+
+    function openSupabaseKeyBox() {
+      const adminList = document.getElementById('adminMastersList');
+      if (!adminList || document.getElementById('sbKeyHelperBox')) return;
+      const box = document.createElement('div');
+      box.id = 'sbKeyHelperBox';
+      box.className = 'bg-amber-50 border border-amber-300 rounded-2xl p-3 space-y-2';
+      box.innerHTML = `
+        <div class="text-xs font-extrabold text-amber-900">🔑 Укажите ваш актуальный Supabase Anon Key</div>
+        <div class="text-[11px] text-amber-800">Возьмите его в Supabase → Project Settings → API → <b>anon public</b>:</div>
+        <input id="customSbKeyInput" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full bg-white text-xs text-stone-900 rounded-xl px-3 py-2 border border-amber-200 outline-none" />
+        <button type="button" onclick="saveCustomSbKeyAndRetry()" class="w-full py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold">
+          Сохранить ключ и залить 50 мастеров в облако
+        </button>
+      `;
+      adminList.parentElement.insertBefore(box, adminList);
+    }
+
+    function saveCustomSbKeyAndRetry() {
+      const val = (document.getElementById('customSbKeyInput')?.value || '').trim();
+      if (!val) return;
+      localStorage.setItem('kazan_beauty_custom_sb_key', val);
+      supabaseClient = getActiveSupabaseClient();
+      document.getElementById('sbKeyHelperBox')?.remove();
+      bulkSeedAllMastersToSupabase();
     }
 
     async function syncBookingWithSupabase(booking) {
